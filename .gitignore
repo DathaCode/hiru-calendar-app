@@ -1,0 +1,7 @@
+# Signing secrets - never commit
+HiruCalendarApp/KEYSTORE_INFO.txt
+*.keystore
+*.jks
+
+# Dependencies
+node_modules/

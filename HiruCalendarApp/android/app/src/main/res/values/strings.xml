@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Hiru TV Calendar 2026</string>
+    <string name="title_activity_main">Hiru TV Calendar 2026</string>
+    <string name="package_name">lk.hirutv.calendar2026</string>
+    <string name="custom_url_scheme">lk.hirutv.calendar2026</string>
+</resources>
