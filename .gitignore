@@ -5,3 +5,7 @@ HiruCalendarApp/KEYSTORE_INFO.txt
 
 # Dependencies
 node_modules/
+
+# Old Codemagic copy of the iOS app (kept locally, archived at github.com/DathaCode/HiruCalendarApp)
+HiruCalendarApp/HiruCalendar_iOS_Project/
+HiruCalendarApp/HiruCalendar_iOS_Project.zip
