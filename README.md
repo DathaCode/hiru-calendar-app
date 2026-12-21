@@ -1,217 +1,162 @@
-# Hiru TV Calendar 2026
+# Hiru Calendar
 
-A mobile calendar app for Hiru TV / Hiru FM (Sri Lanka) showing every month of 2026 with Poya days, public and bank holidays, and mercantile holidays marked. Users can flip through the months and download the full year as a PDF.
+A mobile calendar app for Hiru TV / Hiru FM (Sri Lanka). It shows Poya days and public, bank and mercantile holidays for each year. Later phases add events, program line-ups, reminders, Avurudu Nekath times, push notifications and widgets.
 
-One codebase ships to both **Android** (Google Play) and **iOS** (App Store) using [Capacitor](https://capacitorjs.com/).
+One React codebase ships to **Android** and **iOS** using [Capacitor](https://capacitorjs.com/). The full roadmap is in [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md).
+
+> **Version 2 is in progress.** Phase 0 (year-free foundation) is done. The v1 app (2026 only) is kept for reference in [legacy/HiruCalendarApp](legacy/HiruCalendarApp).
 
 <p align="center">
-  <img src="SS%20HiruCalendarApp/Screenshot_20251218_130603.png" width="260" alt="January 2026 in the app">
-  <img src="SS%20HiruCalendarApp/Screenshot_20251218_130731.png" width="260" alt="Another month in the app">
+  <img src="SS%20HiruCalendarApp/Screenshot_20251218_130603.png" width="260" alt="v1: January 2026">
+  <img src="SS%20HiruCalendarApp/Screenshot_20251218_130731.png" width="260" alt="v1: another month">
 </p>
 
 ---
 
 ## Contents
 
-- [Features](#features)
-- [How it works](#how-it-works)
 - [Project structure](#project-structure)
 - [App identity and versions](#app-identity-and-versions)
 - [Requirements](#requirements)
 - [Getting started](#getting-started)
 - [Day-to-day development](#day-to-day-development)
-- [Updating the calendar data](#updating-the-calendar-data)
+- [Calendar content](#calendar-content)
 - [Releasing to Google Play (Android)](#releasing-to-google-play-android)
 - [Releasing to the App Store (iOS)](#releasing-to-the-app-store-ios)
 - [Signing keys and secrets](#signing-keys-and-secrets)
-- [Known limitations](#known-limitations)
 
 ---
-
-## Features
-
-- Monthly calendar for January–December 2026, weeks starting Monday
-- Weekends (Saturday, Sunday) shown in red
-- Colour-coded special days, with a legend:
-  - **Poya** – full moon Poya days (with a `POYA` badge)
-  - **Public/Bank Holiday**
-  - **Mercantile (MERC)** – mercantile holidays (with a `Merc` badge)
-- Holiday names printed inside each day
-- Hiru TV and Hiru FM branding (logos, colours, footer image)
-- **Full-year PDF**: one button renders all 12 months and saves them as `Hiru_TV_Calendar_2026_Full_Year.pdf`
-- Responsive layout for phones and tablets, respects notches and safe areas
-
-## How it works
-
-The whole app is a single web page, [HiruCalendarApp/www/index.html](HiruCalendarApp/www/index.html) (HTML, CSS and plain JavaScript, no build step). Capacitor wraps that page in a native Android app and a native iOS app.
-
-| Piece | Used for |
-|---|---|
-| [Bootstrap 5.3](https://getbootstrap.com/) (CDN) | Layout and buttons |
-| [html2canvas 1.4](https://html2canvas.hertzen.com/) (CDN) | Takes an image of each month |
-| [jsPDF 2.5](https://github.com/parallax/jsPDF) (CDN) | Joins the 12 images into one PDF |
-| Capacitor 8 | Packages the web page as Android and iOS apps |
-
-Inside `index.html`:
-
-- **`holidays2026`**: the list of special days (see [Updating the calendar data](#updating-the-calendar-data))
-- **`renderMonth(year, month)`**: draws a 6-week (42-cell) grid for one month
-- **Prev / Next buttons**: move between months (limited to January–December)
-- **Download button**: hides the controls, renders each month, captures it with html2canvas, adds it to a jsPDF document and saves it
 
 ## Project structure
 
 ```
 .
 ├── README.md
-├── .gitignore
-├── SS HiruCalendarApp/            Screenshots (for stores and this README)
-└── HiruCalendarApp/               The app
-    ├── www/                       ★ The app itself – edit here
-    │   ├── index.html             Page, styles, calendar logic and holiday data
-    │   └── assets/                logo.png, hiru_fm_logo.png, footer.png
-    ├── capacitor.config.json      App name, app ID, web folder
-    ├── package.json               Capacitor dependencies
-    ├── android/                   Native Android project (open in Android Studio)
-    │   ├── app/build.gradle       Version numbers, app ID, signing config
-    │   ├── variables.gradle       SDK versions
-    │   └── app/src/main/res/      App icons, splash screens, app name
-    ├── ios/                       Native iOS project (open in Xcode on a Mac)
-    │   └── App/
-    │       ├── App.xcodeproj      Bundle ID, versions, signing
-    │       ├── App/Info.plist     Display name, orientations
-    │       ├── App/Assets.xcassets App icon and splash
-    │       └── Podfile            iOS dependencies (CocoaPods)
-    ├── keys/                      Android signing keystore – NOT in git
-    └── KEYSTORE_INFO.txt          Keystore details – NOT in git
+├── docs/PROJECT_PLAN.md          Roadmap, architecture, task checklist
+├── app/                          ★ The mobile app (React + Ionic + Capacitor)
+│   ├── src/
+│   │   ├── calendar/             Calendar screen and month-grid logic
+│   │   ├── content/              Content types, loader (bundled → cache → CDN), React hooks
+│   │   ├── i18n/                 English, Sinhala and Tamil text
+│   │   └── theme/                Hiru colours (light and dark)
+│   ├── public/
+│   │   ├── content/              Calendar data bundled in the app (works offline)
+│   │   └── assets/               Hiru TV / Hiru FM logos, footer image
+│   ├── capacitor.config.ts       App ID and name
+│   ├── android/                  Native Android project (open in Android Studio)
+│   └── ios/                      Native iOS project (open in Xcode on the Mac)
+├── legacy/HiruCalendarApp/       v1 app (single HTML file), reference only
+└── SS HiruCalendarApp/           v1 screenshots
 ```
 
-Generated files you don't edit by hand: `android/app/src/main/assets/public/` and `ios/App/App/public/` are copies of `www/` that `npx cap sync` creates.
+Later phases add `admin/` (staff web panel) and `backend/` (AWS).
 
 ## App identity and versions
 
 | | Android | iOS |
 |---|---|---|
-| App name | Hiru TV Calendar 2026 | Hiru TV Calendar 2026 |
-| App ID | `lk.hirutv.calendar2026` | `lk.hirutv.hirucalendar2026` |
-| Where it's set | `android/app/build.gradle` (`applicationId`) | Xcode → Signing & Capabilities (`PRODUCT_BUNDLE_IDENTIFIER`) |
-| Current version | `versionName` 1.0.3, `versionCode` 4 | Version 1.0, Build 1 |
-| Minimum OS | Android 6.0 (SDK 23) | iOS 15.0 |
-| Target / compile SDK | 35 | — |
+| App name | Hiru Calendar | Hiru Calendar |
+| App ID | `lk.hirutv.calendar` | `lk.hirutv.calendar` |
+| Where it's set | `app/android/app/build.gradle` | Xcode → Signing & Capabilities |
+| Version | `versionName` 2.0.0, `versionCode` 1 | set in Xcode before the first upload |
+| Minimum OS | Android 8.0 (SDK 26) | iOS 15+ (Capacitor 9 default) |
+| Target SDK | 37 | — |
 
-The two platforms use different IDs on purpose. Once an app is published, its ID must never change, or the store treats it as a new app.
-
-`capacitor.config.json` holds `lk.hirutv.calendar2026` as `appId`. Capacitor only uses that value when a platform is first created; it does not overwrite the IDs above.
+**The app ID can never change after the first store upload.** The v1 IDs (`lk.hirutv.calendar2026`, `lk.hirutv.hirucalendar2026`) were never published and are retired.
 
 ## Requirements
 
 **Windows PC (development and Android builds)**
 
 - [Node.js](https://nodejs.org/) LTS (includes npm)
-- [Android Studio](https://developer.android.com/studio) with the Android SDK
+- [Android Studio](https://developer.android.com/studio). It includes the JDK that Gradle needs. The Android SDK alone is not enough to build.
 - Git
 
 **Mac (iOS builds only)**
 
-- Xcode (latest from the Mac App Store)
-- CocoaPods: `sudo gem install cocoapods` or `brew install cocoapods`
+- Xcode (latest)
 - Node.js and Git
 - An Apple Developer account
+
+iOS dependencies use Swift Package Manager; CocoaPods is not needed.
 
 ## Getting started
 
 ```bash
 git clone https://github.com/DathaCode/hiru-calendar-app.git
-cd hiru-calendar-app/HiruCalendarApp
+cd hiru-calendar-app/app
 npm install
-npx cap sync
+npm run dev          # opens the app in the browser
 ```
 
-Then open the native project you need:
+Native apps:
 
 ```bash
-npx cap open android   # Android Studio
-npx cap open ios       # Xcode (Mac only)
+npm run android      # build, sync and open Android Studio
+npm run ios          # build, sync and open Xcode (Mac only)
 ```
 
-On Windows, `npx cap sync` prints warnings that CocoaPods and xcodebuild are missing. That's expected; those steps run on the Mac.
+On Windows, syncing iOS fails at a "symlink" step. That's expected; run `npx cap sync ios` on the Mac.
 
 ## Day-to-day development
 
-1. **Edit** files in `HiruCalendarApp/www/`.
-2. **Preview** quickly by opening `www/index.html` in a browser (Chrome DevTools' phone mode is useful).
-3. **Copy changes into the apps**: run `npx cap sync` from `HiruCalendarApp/`.
-4. **Test on Android**: in Android Studio, pick a phone or emulator and press Run.
-5. **Commit and push** to GitHub.
-6. **On the Mac**: `git pull`, then `npx cap sync ios`, then test in Xcode.
+1. Run `npm run dev` in `app/` and use Chrome DevTools' phone mode. Most work happens here.
+2. Test on a real Android phone with live reload: enable USB debugging, then `npx cap run android -l --external`.
+3. Before committing: `npm run lint` and `npm run build`.
+4. Commit and push. On the Mac: `git pull`, `npm install`, `npm run ios`.
 
-GitHub is how work moves between the PC and the Mac: always push from one before you pull on the other.
+## Calendar content
 
-**Adding phone features** (notifications, sharing, saving files…): install the official Capacitor plugin, then sync. It works on both platforms.
+Content lives in JSON files, not in the code:
 
-```bash
-npm install @capacitor/local-notifications
-npx cap sync
+```
+app/public/content/
+├── manifest.json          Lists every file and its version
+└── holidays/
+    ├── 2026.json
+    └── 2027.json
 ```
 
-## Updating the calendar data
+A holiday entry:
 
-All special days live in the `holidays2026` object near the bottom of `www/index.html`:
-
-```js
-"2026-04-14": [
-  { name: "Sinhala & Tamil New Year Day", type: "holiday" },
-  { name: "Mercantile", type: "merc" }
-],
+```json
+{ "date": "2027-04-14", "type": "holiday", "mercantile": true,
+  "name": { "en": "Sinhala & Tamil New Year Day" } }
 ```
 
-- The key is the date as `YYYY-MM-DD`.
-- Each entry has a `name` and a `type`: `"poya"`, `"holiday"` or `"merc"`.
-- One day can have several entries; the cell gets every matching colour and badge.
-- `merc` entries show a `Merc` badge only; their name isn't printed.
+- `type` is `"poya"` or `"holiday"` (public and bank holiday). `mercantile: true` adds the Merc badge.
+- A date can have several entries (for example Vesak Poya and May Day).
+- `name` can also have `si` and `ta`. English is used when a translation is missing.
+- **The calendar shows every year that has a file in the manifest.** To add 2028, add `holidays/2028.json` and list it in `manifest.json`.
+
+**Updating without a new build (from Phase 2):** set `VITE_CONTENT_BASE_URL` (see `app/.env.example`) to the CloudFront address. The app then checks the remote `manifest.json` and downloads any file whose `version` is higher than its own copy. Until then, the bundled files are used.
+
+Holiday data must be checked against the official government gazette and the CBSL bank holiday list.
 
 ## Releasing to Google Play (Android)
 
-1. Bump the version in `HiruCalendarApp/android/app/build.gradle`:
-   - `versionCode` (+1 every upload; Play rejects a number it has seen before)
-   - `versionName` (the version users see, e.g. `"1.1.0"`)
-2. Run `npx cap sync android`.
-3. In Android Studio, choose **Build → Generate Signed App Bundle / APK → Android App Bundle**.
-4. Select the keystore in `HiruCalendarApp/keys/` and enter the details from `KEYSTORE_INFO.txt`.
-5. Choose the **release** variant. The `.aab` file is written to `android/app/release/`.
-6. Upload the `.aab` in [Google Play Console](https://play.google.com/console) → the app → **Release → Production → Create new release**.
+1. Bump `versionCode` (+1 every upload) and `versionName` in `app/android/app/build.gradle`.
+2. In `app/`: `npm run build && npx cap sync android`.
+3. Set up signing once (see below), then in Android Studio: **Build → Generate Signed App Bundle / APK → Android App Bundle → release**.
+4. Upload the `.aab` in Play Console: internal testing first, then production.
 
 ## Releasing to the App Store (iOS)
 
 On the Mac:
 
-1. `git pull`, then in `HiruCalendarApp/`: `npm install` and `npx cap sync ios`.
-2. `npx cap open ios` to open Xcode.
-3. Select the **App** target:
-   - **General**: bump **Version** (e.g. `1.1.0`) and **Build** (+1 every upload).
-   - **Signing & Capabilities**: tick *Automatically manage signing*, choose your team, check the bundle ID is `lk.hirutv.hirucalendar2026`.
-4. Set the run destination to **Any iOS Device (arm64)**.
-5. **Product → Archive**. When it finishes, the Organizer opens.
-6. **Distribute App → App Store Connect → Upload**.
-7. In [App Store Connect](https://appstoreconnect.apple.com/), wait for the build to process, add it to a new version, and submit it for review. Use TestFlight to test on real iPhones first.
-
-Use the same version name on both platforms (e.g. 1.1.0 everywhere) to keep releases easy to track.
+1. `git pull`, then in `app/`: `npm install` and `npm run ios`.
+2. Select the **App** target. Under **General**, set Version (e.g. `2.0.0`) and Build (+1 every upload). Under **Signing & Capabilities**, choose the team and check the bundle ID is `lk.hirutv.calendar`.
+3. Run destination **Any iOS Device (arm64)** → **Product → Archive** → **Distribute App → App Store Connect**.
+4. Test with TestFlight, then submit for review.
 
 ## Signing keys and secrets
 
+Android release signing reads `app/android/keystore.properties`. That file is ignored by git. Copy [keystore.properties.example](app/android/keystore.properties.example) and fill it in.
+
 | File | What it is | In git? |
 |---|---|---|
-| `HiruCalendarApp/keys/hiru-calendar.keystore` | Android upload signing key | No (ignored) |
-| `HiruCalendarApp/KEYSTORE_INFO.txt` | Keystore alias and passwords | No (ignored) |
+| `*.keystore` / `*.jks` | Android upload signing key | No |
+| `app/android/keystore.properties` | Keystore path and passwords | No |
+| `.env.local` | Local settings such as the content CDN URL | No |
 
-**Keep backups of both files somewhere safe outside this computer** (a password manager or a private cloud drive). Without them you can't publish Android updates.
-
-iOS signing needs no files in the repo: Xcode gets certificates from your Apple Developer account.
-
-Never commit keystores, passwords, `.env` files or API keys. `.gitignore` already blocks `*.keystore`, `*.jks` and `KEYSTORE_INFO.txt`.
-
-## Known limitations
-
-- **2026 only.** The year is fixed in the code (titles, month range, holiday list, PDF name). A new year needs a new holiday list and those values updated.
-- **Internet needed on first load.** Bootstrap, html2canvas and jsPDF load from a CDN. Without a connection the layout breaks and the PDF button doesn't work. Saving those files into `www/` would make the app work fully offline.
-- **Holiday data is entered by hand** in `index.html` and must be checked against the official Sri Lankan government gazette.
+Keep backups of the keystore and its passwords outside this computer. Never put passwords in `build.gradle` or any other committed file.

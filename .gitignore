@@ -1,11 +1,25 @@
 # Signing secrets - never commit
-HiruCalendarApp/KEYSTORE_INFO.txt
+KEYSTORE_INFO.txt
+keystore.properties
 *.keystore
 *.jks
+*.p8
+*.p12
+google-services.json
+GoogleService-Info.plist
 
-# Dependencies
+# Local environment
+.env
+.env.local
+.env.*.local
+
+# Dependencies and builds
 node_modules/
+dist/
 
 # Old Codemagic copy of the iOS app (kept locally, archived at github.com/DathaCode/HiruCalendarApp)
-HiruCalendarApp/HiruCalendar_iOS_Project/
-HiruCalendarApp/HiruCalendar_iOS_Project.zip
+legacy/HiruCalendarApp/HiruCalendar_iOS_Project/
+legacy/HiruCalendarApp/HiruCalendar_iOS_Project.zip
+
+# IDE
+.idea/

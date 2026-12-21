@@ -1,0 +1,20 @@
+{
+  "appName": "Hiru Calendar",
+  "calendar": {
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "today": "Today",
+    "thisMonth": "Special days this month",
+    "noSpecialDays": "No special days this month",
+    "loading": "Loading calendar…"
+  },
+  "legend": {
+    "poya": "Poya",
+    "holiday": "Public & bank holiday",
+    "mercantile": "Mercantile holiday"
+  },
+  "badge": {
+    "poya": "Poya",
+    "mercantile": "Merc"
+  }
+}

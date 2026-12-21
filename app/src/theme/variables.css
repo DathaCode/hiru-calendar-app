@@ -1,0 +1,45 @@
+/* Hiru brand colours and Ionic theme. Phase 1 refines these with the Hiru team. */
+
+:root {
+  --hiru-orange: #d78f26;
+  --hiru-yellow: #fee604;
+  --hiru-brown: #835924;
+  --hiru-red: #dc3545;
+
+  --cal-holiday-bg: rgba(254, 230, 4, 0.22);
+  --cal-poya-bg: rgba(215, 143, 38, 0.18);
+  --cal-merc-bg: rgba(131, 89, 36, 0.12);
+  --cal-holiday-bg-strong: rgba(254, 230, 4, 0.6);
+  --cal-poya-bg-strong: rgba(215, 143, 38, 0.5);
+  --cal-merc-bg-strong: rgba(131, 89, 36, 0.35);
+  --card-bg: #ffffff;
+
+  --ion-font-family: 'Inter Variable', 'Noto Sans Sinhala', 'Noto Sans Tamil', system-ui, sans-serif;
+  --ion-background-color: #f7f5ef;
+
+  --ion-color-primary: #d78f26;
+  --ion-color-primary-rgb: 215, 143, 38;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #bd7e22;
+  --ion-color-primary-tint: #db9a3c;
+
+  --ion-color-secondary: #835924;
+  --ion-color-secondary-rgb: 131, 89, 36;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #734e20;
+  --ion-color-secondary-tint: #8f6a3a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hiru-brown: #e0b56e;
+    --hiru-red: #ff6b6b;
+    --card-bg: #1e1e1e;
+    --ion-background-color: #121212;
+    --cal-holiday-bg: rgba(254, 230, 4, 0.16);
+    --cal-poya-bg: rgba(215, 143, 38, 0.24);
+    --cal-merc-bg: rgba(224, 181, 110, 0.14);
+  }
+}

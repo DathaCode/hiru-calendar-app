@@ -4,9 +4,9 @@ android {
     signingConfigs {
         release {
             storeFile file('F:\\ABC\\HiruCalendarApp\\keys\\hiru-calendar.keystore')
-            storePassword '#0DJGbtye0VJs'
+            storePassword 'REMOVED - see keystore.properties in the new app'
             keyAlias 'hiru-calendar-key'
-            keyPassword '#0DJGbtye0VJs'
+            keyPassword 'REMOVED'
         }
     }
     namespace "lk.hirutv.calendar2026"

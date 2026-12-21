@@ -1,0 +1,20 @@
+{
+  "appName": "හිරු දින දර්ශනය",
+  "calendar": {
+    "previousMonth": "පෙර මාසය",
+    "nextMonth": "ඊළඟ මාසය",
+    "today": "අද",
+    "thisMonth": "මෙම මාසයේ විශේෂ දින",
+    "noSpecialDays": "මෙම මාසයේ විශේෂ දින නැත",
+    "loading": "දින දර්ශනය පූරණය වෙමින්…"
+  },
+  "legend": {
+    "poya": "පෝය",
+    "holiday": "රජයේ සහ බැංකු නිවාඩු",
+    "mercantile": "වෙළඳ නිවාඩු"
+  },
+  "badge": {
+    "poya": "පෝය",
+    "mercantile": "වෙළඳ"
+  }
+}

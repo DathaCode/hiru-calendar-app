@@ -1,0 +1,232 @@
+# Hiru Calendar v2: Project Plan
+
+Status: draft, 21 Dec 2026. Neither app is in a store yet, so v2 is the first public release on Google Play and the App Store.
+
+## Goals
+
+1. Hiru staff can publish events, program line-ups, holidays and Nekath times **without a new app build**.
+2. Push notifications to all users, by topic and language.
+3. Program line-up for every Hiru TV and FM channel.
+4. Smart reminders and personal notes.
+5. Sinhala / Tamil / English interface.
+6. Sinhala and Tamil New Year (Avurudu) Nekath times, updated yearly.
+7. Home screen widgets (Android and iOS).
+8. A modern React interface that works offline.
+9. Works for any year, not only 2026.
+
+## Decisions taken
+
+| Topic | Decision |
+|---|---|
+| Cloud | AWS (Hiru's existing account) |
+| Front end | React + TypeScript + Vite, Ionic React for native-feel components, Capacitor 9 for Android and iOS (Android 8.0+, target SDK 37) |
+| Store status | Both apps are new listings. App IDs can drop the year (proposed `lk.hirutv.calendar` on both platforms; confirm before first upload, it can never change after) |
+| App name | "Hiru Calendar" (no year) |
+| Channels | All Hiru TV and FM channels, stored as data so channels can be added without a build |
+
+## Architecture
+
+```
+ Hiru staff                                   Public users
+     |                                              |
+ Admin panel (React, Amplify Hosting)          Mobile app (Capacitor + React)
+     | sign-in: Cognito                             |  reads JSON, caches offline
+     v                                              v
+ AppSync / API ──> DynamoDB  ──publish Lambda──>  S3  ──>  CloudFront (content CDN)
+                                   |                         manifest.json
+                                   |                         holidays/2027.json
+                                   |                         events.json
+                                   |                         programs/<channel>/<date>.json
+                                   |                         nekath/2027.json
+                                   |                         app-bundles/<version>.zip (live updates)
+                                   v
+                                Amazon SNS mobile push ──> FCM (Android) / APNs (iOS)
+                                   ^
+ App registers its push token ──> API Gateway + Lambda (creates SNS endpoint, subscribes to topics)
+```
+
+### Why this shape
+- **The public app only reads static JSON from CloudFront.** That stays fast and cheap even when a TV promo sends a spike of users, and needs no servers.
+- **Staff edit in DynamoDB through the admin panel**; pressing **Publish** writes fresh JSON to S3, bumps the version in `manifest.json` and clears the CloudFront cache.
+- At launch (and on resume) the app downloads `manifest.json` and fetches only the files whose version changed. The last good copy is kept on the phone, and a copy bundled in the app is used on first launch without internet.
+
+### Three ways the app changes
+
+| Change | Mechanism | Store release? |
+|---|---|---|
+| Content (events, line-up, holidays, Nekath, banners) | Publish from admin panel | Never |
+| Web-layer code (UI, bug fixes) | Live update: `@capgo/capacitor-updater` downloads a new web bundle zip from our own CloudFront (self-hosted, no Capgo subscription) | No |
+| Native code (widgets, new plugins, permissions) | Normal build | Yes |
+
+### Push notifications on AWS
+- Amazon SNS sends to both platforms. **Android push always goes through Google's FCM**, so a Firebase project is still needed **only to get the FCM sending credential**; no data or users are stored there.
+- iOS uses an APNs key (.p8) from the Apple Developer account, uploaded to SNS.
+- Topics: `events`, `programs`, `avurudu`, `holidays`, each per language (e.g. `events-si`). Users choose topics in Settings.
+- The admin panel's **Send push** button calls a Lambda that publishes to the chosen topic, and can schedule pushes (e.g. each Nekath time) with EventBridge Scheduler.
+
+### Other AWS pieces
+- **Infrastructure as code**: Amplify Gen 2 (TypeScript), which covers Cognito, the data API, Lambdas and hosting, with custom CDK for S3/CloudFront/SNS. Everything is reproducible from the repo.
+- **Crash reporting / analytics**: not Amazon Pinpoint (end of support in 2026). Use Sentry (free tier) for crashes and CloudFront logs for usage, or add Firebase Analytics later if wanted.
+- **Expected cost**: low. S3, CloudFront, Lambda and DynamoDB at this scale are mostly within free tiers or a few dollars a month; SNS mobile push includes 1 million free deliveries a month. Confirm with the AWS Pricing Calculator once audience size is known.
+
+## Content model (summary)
+
+All user-facing text has `en`, `si` and `ta` fields.
+
+- **Channel**: id, type (`tv`/`fm`), name, logo, stream URL, colour.
+- **Program slot**: channel, date, start, end, title, description, image, category.
+- **Event**: id, date, time, title, venue, presented by (channel), image, link, push flag.
+  Example:
+  ```json
+  { "id": "abba-2026-12-19", "date": "2026-12-19", "time": "19:00",
+    "title": { "en": "The 70s Show Ft. ABBA & Baccara", "si": "…", "ta": "…" },
+    "venue": "Havelock Sports Ground, Colombo", "presentedBy": "gold-fm",
+    "image": "https://cdn…/events/abba.jpg", "notify": true }
+  ```
+- **Special day** (per year): date, type (`poya`, `holiday`, `bank`, `merc`), name.
+- **Nekath** (per year): order, date-time, title, description, direction, colour.
+
+## App screens
+
+Bottom tabs: **Calendar · Programs · Events · Avurudu** (shown in season) **· More**
+
+- **Calendar**: swipe between months, Today button, colour-coded days, day sheet with holidays, events, notes and reminders, year PDF download.
+- **Programs**: channel picker (TV / FM), Now & Next, day schedule, Remind me, Listen / Watch live link.
+- **Events**: upcoming list and featured banner, event page, Remind me, share, add to phone calendar.
+- **Avurudu**: countdown to the next Nekath, full list, "Remind me for all".
+- **More**: notes, reminders, language, notification topics, dark mode, text size, about, privacy policy.
+
+Smart reminders (all optional, local notifications): evening before Poya and holidays, before each Nekath, before saved programs and events, and personal reminders on notes.
+
+## Widgets (native)
+
+- **Today**: date, Poya / holiday, next saved program or event.
+- **Month**: mini calendar with special days.
+- **Avurudu countdown** (in season).
+
+The app writes a small data snapshot to shared storage (Android SharedPreferences, iOS App Group) for the widgets to read. Android widget in Kotlin (Jetpack Glance), built on Windows; iOS widget in SwiftUI / WidgetKit, built on the Mac.
+
+## Repository layout (target)
+
+```
+hiru-calendar-app/
+  app/        React + Ionic + Capacitor mobile app (replaces HiruCalendarApp/)
+    android/  ios/  src/  public/content-fallback/
+  admin/      React admin panel for staff
+  backend/    Amplify Gen 2 / CDK: Cognito, DynamoDB, Lambdas, S3, CloudFront, SNS
+  docs/       this plan, release guides
+```
+
+## Phases
+
+| # | Phase | Main work | Estimate |
+|---|---|---|---|
+| 0 | Year-free foundation | New React app scaffold, final app IDs and name, 2026 + 2027 holiday data as JSON, offline-bundled libraries | 1 week |
+| 1 | App shell & UI | Tabs, calendar screen, day sheet, theming, dark mode, three languages and fonts | 2–3 weeks |
+| 2 | AWS backend & admin | Infrastructure, admin panel (events, channels, line-up with CSV import, holidays, Nekath), publish flow | 2–3 weeks |
+| 3 | Features | Events, programs, notes & reminders, push via SNS, Avurudu | 3–4 weeks |
+| 4 | Widgets | Android, then iOS | 2 weeks |
+| 5 | QA & release | Real-device testing, live updates, Play internal test → production, TestFlight → App Store | 1–2 weeks |
+
+Total about 11–15 weeks for one developer. **Hard deadline: the Avurudu feature live by early March 2027** (New Year mid-April 2027).
+
+## Task breakdown
+
+Tick items as they are done. Each phase ends with a working build on a real Android phone.
+
+### Phase 0: Year-free foundation (1 week)
+- [x] Confirm final app IDs and name: `lk.hirutv.calendar`, "Hiru Calendar" (21 Dec 2026)
+- [x] Scaffold `app/` with Vite + React + TypeScript + Ionic React
+- [x] Add Capacitor 9, create fresh `android/` and `ios/` projects with the new IDs (iOS SPM links finish with `npx cap sync ios` on the Mac)
+- [x] Copy over icons, splash screens and Hiru logos; set brand colours as theme variables
+- [x] Define TypeScript types for special days and `manifest.json`
+- [ ] Types for channels, programs, events and Nekath (moved to Phases 2–3, defined with the admin panel)
+- [x] Convert the 2026 holidays from `index.html` to `holidays/2026.json`; add `holidays/2027.json` (Gazette 2493/05, from secondary sources)
+- [ ] Hiru to verify 2027 against the gazette and CBSL list, especially whether Vesak Poya (19 May 2027) is mercantile
+- [x] Content loader: bundled fallback → cached copy → CloudFront, by manifest version
+- [x] Bundle all libraries and fonts locally (no CDN) so the app works offline
+- [x] Move the old app to `legacy/` for reference; update README
+- [x] Release signing reads a git-ignored `keystore.properties`; password removed from the old build file
+- [ ] Install Android Studio (includes the JDK) and run the first build on a phone
+- [ ] Milestone: app shows 2026 and 2027 calendars on an Android phone with no internet (checked in the browser; phone test pending)
+
+### Phase 1: App shell & UI (2–3 weeks)
+- [ ] Bottom tab navigation: Calendar, Programs, Events, Avurudu, More
+- [ ] Calendar month view: swipe, Today button, colour-coded Poya / holiday / mercantile days, legend
+- [ ] Day detail sheet (special days, events, notes, reminders)
+- [ ] Year PDF download (rebuilt for the new layout)
+- [ ] i18next with `en`, `si`, `ta` files; first-launch language picker; Noto Sans Sinhala / Tamil fonts
+- [ ] Dark mode, adjustable text size, safe areas, tablet layout
+- [ ] Loading skeletons, empty and offline states
+- [ ] Milestone: UI review with Hiru team (screenshots in all three languages)
+
+### Phase 2: AWS backend & admin panel (2–3 weeks)
+- [ ] AWS access set up (IAM Identity Center user, region chosen, budget alert)
+- [ ] Amplify Gen 2 project in `backend/`: Cognito (staff only), DynamoDB tables
+- [ ] S3 content bucket + CloudFront distribution (+ custom domain and certificate)
+- [ ] Publish Lambda: DynamoDB → JSON files in S3, bump manifest versions, invalidate CloudFront
+- [ ] Admin panel in `admin/`: sign-in, CRUD for channels, events (with image upload), program line-up, special days, Nekath
+- [ ] Line-up CSV / Excel import with preview and validation
+- [ ] Trilingual text inputs with "missing translation" warnings
+- [ ] Staff roles: editor (draft) and publisher (publish + push)
+- [ ] Milestone: a staff member publishes an event and it appears in the app without a build
+
+### Phase 3: Features (3–4 weeks)
+- [ ] Events: list, featured banner, detail page, share, add to phone calendar
+- [ ] Programs: channel picker (TV / FM), Now & Next, day schedule, Watch / Listen live links
+- [ ] Notes on any day, stored on the phone
+- [ ] Local reminders: personal, program, event, Poya eve, holiday, Nekath; exact-alarm permission on Android
+- [ ] Push: Firebase project for FCM credential, APNs key, SNS platform applications
+- [ ] Token registration API (API Gateway + Lambda → SNS endpoint + topic subscriptions)
+- [ ] Notification topic settings in the app; tapping a push opens the right screen
+- [ ] Admin "Send push" (now or scheduled via EventBridge Scheduler)
+- [ ] Avurudu: countdown, Nekath list, "Remind me for all", seasonal tab
+- [ ] Milestone: Avurudu feature complete with 2027 Nekath data (by early March 2027)
+
+### Phase 4: Widgets (2 weeks)
+- [ ] Capacitor bridge to write a widget data snapshot (SharedPreferences / App Group)
+- [ ] Android widgets in Kotlin (Jetpack Glance): Today, Month, Avurudu countdown
+- [ ] iOS widgets in SwiftUI / WidgetKit on the Mac: same three
+- [ ] Widgets refresh at midnight and when content changes
+- [ ] Milestone: widgets working on a real Android phone and iPhone
+
+### Phase 5: QA & release (1–2 weeks)
+- [ ] Live updates: `@capgo/capacitor-updater` with bundles on our CloudFront, plus a rollback test
+- [ ] Sentry crash reporting
+- [ ] Test matrix: Android 7 to latest, small and large phones, iPhone and iPad, all three languages, offline
+- [ ] Privacy policy page; Play Data safety form; App Store privacy labels
+- [ ] Store listings: screenshots and descriptions in English, Sinhala and Tamil
+- [ ] Android: signed AAB → internal testing → production
+- [ ] iOS: archive → TestFlight → App Store review
+- [ ] Release guide for staff (how to publish content and send pushes)
+
+## Risks
+
+| Risk | Mitigation |
+|---|---|
+| Nekath or 2027 holiday data arrives late | Admin panel lets staff publish the data any time without a build |
+| Wrong translations of holiday or Nekath terms | Hiru staff review every string before release |
+| Store review delays (first listing) | Submit to TestFlight / Play internal testing early in Phase 5 |
+| Exact-alarm permission refused by the user | Fall back to inexact reminders and explain in the app |
+| Traffic spike after on-air promotion | Public app only reads CloudFront-cached files |
+| Signing keys lost | Back up keystore and APNs key outside the laptop (see README) |
+
+## Accounts and items needed from Hiru
+
+- [ ] Google Play developer account registered as an **organisation** (needs D-U-N-S number; avoids the 12-tester / 14-day rule for new personal accounts)
+- [ ] Apple Developer Program, organisation enrolment
+- [ ] AWS: an IAM user or SSO role for development (not the root account), region choice (e.g. ap-south-1 Mumbai or ap-southeast-1 Singapore)
+- [ ] Firebase project (free) for the FCM credential only
+- [ ] Final list of TV and FM channels with logos, colours and live-stream links
+- [ ] Source of the program schedule (export from the broadcast system, or manual entry)
+- [ ] Official 2027 holiday gazette and the 2027 Nekath list
+- [ ] Sinhala and Tamil translations reviewed by Hiru staff
+- [ ] Privacy policy URL (required by both stores)
+- [ ] Domain for the content CDN and admin panel (e.g. `calendar-cdn.hirutv.lk`, `calendar-admin.hirutv.lk`)
+
+## Development workflow
+
+- Day to day: `npm run dev` in Chrome device mode.
+- Android: real phone over USB with live reload (`npx cap run android -l --external`); Android Studio for release builds and the widget. The VS Code "Android iOS Emulator" extension only launches emulators already installed by Android Studio / Xcode.
+- iOS: MacBook Air with Xcode for the simulator, the widget, archiving and upload; push tested on a real iPhone through TestFlight.
+- Code moves between Windows and Mac through GitHub.

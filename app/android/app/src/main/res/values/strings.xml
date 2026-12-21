@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Hiru Calendar</string>
+    <string name="title_activity_main">Hiru Calendar</string>
+    <string name="package_name">lk.hirutv.calendar</string>
+    <string name="custom_url_scheme">lk.hirutv.calendar</string>
+</resources>
