@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   IonButton,
@@ -6,15 +6,21 @@ import {
   IonContent,
   IonHeader,
   IonIcon,
+  IonLoading,
   IonPage,
-  IonSpinner,
+  IonSkeletonText,
+  IonToast,
   IonToolbar,
 } from '@ionic/react';
-import { chevronBack, chevronForward } from 'ionicons/icons';
+import { caretDown, chevronBack, chevronForward, downloadOutline } from 'ionicons/icons';
 import { useAvailableYears, useSpecialDays } from '../content/hooks';
-import { localize, type Language } from '../content/types';
-import { intlLocale } from '../i18n';
-import { buildMonthGrid, monthName, todayIso, weekdayNames } from './grid';
+import { localize } from '../content/types';
+import { mondayIndex, useDateNames } from '../i18n/dates';
+import { useLanguage } from '../settings/context';
+import { todayIso } from './grid';
+import MonthGrid from './MonthGrid';
+import DaySheet from './DaySheet';
+import MonthPicker from './MonthPicker';
 import './calendar.css';
 
 interface MonthRef {
@@ -37,30 +43,73 @@ function clampToYears(ref: MonthRef, years: number[]): MonthRef {
 }
 
 export default function CalendarPage() {
-  const { t, i18n } = useTranslation();
-  const lang = (i18n.language as Language) || 'en';
-  const locale = intlLocale[lang] ?? 'en-GB';
+  const { t } = useTranslation();
+  const lang = useLanguage();
+  const names = useDateNames();
 
   const years = useAvailableYears();
   const [selected, setSelected] = useState<MonthRef>(thisMonth);
+  const [direction, setDirection] = useState(0);
+  const [openDay, setOpenDay] = useState<string | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfError, setPdfError] = useState(false);
+
   // Keep the view inside the years that have data.
   const current = clampToYears(selected, years);
-
   const specialDays = useSpecialDays(current.year);
-  const cells = useMemo(() => buildMonthGrid(current.year, current.month), [current]);
-  const weekdays = useMemo(() => weekdayNames(locale), [locale]);
   const today = todayIso();
 
-  const canGoBack = years.length > 0 && (current.year > years[0] || current.month > 0);
-  const canGoForward =
-    years.length > 0 && (current.year < years[years.length - 1] || current.month < 11);
+  const first = years[0];
+  const last = years[years.length - 1];
+  const canGoBack = years.length > 0 && (current.year > first || current.month > 0);
+  const canGoForward = years.length > 0 && (current.year < last || current.month < 11);
 
-  const step = (delta: number) => {
-    const d = new Date(current.year, current.month + delta, 1);
-    setSelected(clampToYears({ year: d.getFullYear(), month: d.getMonth() }, years));
+  const goTo = (ref: MonthRef) => {
+    const next = clampToYears(ref, years);
+    const delta = next.year * 12 + next.month - (current.year * 12 + current.month);
+    setDirection(Math.sign(delta));
+    setSelected(next);
   };
 
-  const goToday = () => setSelected(clampToYears(thisMonth(), years));
+  const step = useCallback(
+    (delta: -1 | 1) => {
+      if ((delta < 0 && !canGoBack) || (delta > 0 && !canGoForward)) return;
+      const d = new Date(current.year, current.month + delta, 1);
+      setDirection(delta);
+      setSelected({ year: d.getFullYear(), month: d.getMonth() });
+    },
+    [current.year, current.month, canGoBack, canGoForward],
+  );
+
+  const downloadPdf = async () => {
+    setPdfBusy(true);
+    try {
+      const { downloadYearPdf } = await import('./pdf');
+      await downloadYearPdf({
+        year: current.year,
+        specialDays,
+        lang,
+        names,
+        title: `${t('appName')} ${current.year}`,
+        labels: {
+          poya: t('legend.poya'),
+          holiday: t('legend.holiday'),
+          mercantile: t('legend.mercantile'),
+          badgePoya: t('badge.poya'),
+          badgeMerc: t('badge.mercantile'),
+        },
+      });
+    } catch (err) {
+      // Closing the share sheet is not an error.
+      if (!/cancel/i.test(String(err))) {
+        console.error('[pdf]', err);
+        setPdfError(true);
+      }
+    } finally {
+      setPdfBusy(false);
+    }
+  };
 
   const monthPrefix = `${current.year}-${String(current.month + 1).padStart(2, '0')}`;
   const monthList = [...specialDays.entries()]
@@ -76,126 +125,151 @@ export default function CalendarPage() {
             <img src="assets/hiru_fm_logo.png" alt="Hiru FM" className="brand-logo" />
           </div>
           <IonButtons slot="end">
-            <IonButton fill="clear" onClick={goToday}>
-              {t('calendar.today')}
+            <IonButton onClick={() => goTo(thisMonth())}>{t('calendar.today')}</IonButton>
+            <IonButton
+              onClick={downloadPdf}
+              disabled={years.length === 0 || pdfBusy}
+              aria-label={t('calendar.downloadPdf', { year: current.year })}
+            >
+              <IonIcon slot="icon-only" icon={downloadOutline} />
             </IonButton>
           </IonButtons>
         </IonToolbar>
       </IonHeader>
 
       <IonContent fullscreen>
-        {years.length === 0 ? (
-          <div className="cal-loading">
-            <IonSpinner name="crescent" />
-            <p>{t('calendar.loading')}</p>
-          </div>
-        ) : (
-          <div className="cal-shell">
-            <div className="month-nav">
-              <IonButton
-                fill="clear"
-                shape="round"
-                disabled={!canGoBack}
-                onClick={() => step(-1)}
-                aria-label={t('calendar.previousMonth')}
-              >
-                <IonIcon slot="icon-only" icon={chevronBack} />
-              </IonButton>
-              <h1 className="month-title">
-                {monthName(locale, current.month)} <span className="month-year">{current.year}</span>
-              </h1>
-              <IonButton
-                fill="clear"
-                shape="round"
-                disabled={!canGoForward}
-                onClick={() => step(1)}
-                aria-label={t('calendar.nextMonth')}
-              >
-                <IonIcon slot="icon-only" icon={chevronForward} />
-              </IonButton>
-            </div>
+        <div className="cal-shell">
+          {years.length === 0 ? (
+            <CalendarSkeleton label={t('calendar.loading')} />
+          ) : (
+            <div className="cal-layout">
+              <div className="cal-main">
+                <div className="month-nav">
+                  <IonButton
+                    fill="clear"
+                    shape="round"
+                    disabled={!canGoBack}
+                    onClick={() => step(-1)}
+                    aria-label={t('calendar.previousMonth')}
+                  >
+                    <IonIcon slot="icon-only" icon={chevronBack} />
+                  </IonButton>
+                  <button
+                    type="button"
+                    className="month-title"
+                    onClick={() => setPickerOpen(true)}
+                    aria-label={t('calendar.jumpTo')}
+                  >
+                    {names.months[current.month]} <span className="month-year">{current.year}</span>
+                    <IonIcon icon={caretDown} className="month-caret" />
+                  </button>
+                  <IonButton
+                    fill="clear"
+                    shape="round"
+                    disabled={!canGoForward}
+                    onClick={() => step(1)}
+                    aria-label={t('calendar.nextMonth')}
+                  >
+                    <IonIcon slot="icon-only" icon={chevronForward} />
+                  </IonButton>
+                </div>
 
-            <div className="cal-card">
-              <div className="cal-weekdays">
-                {weekdays.map((w, i) => (
-                  <div key={i} className={i >= 5 ? 'weekend' : undefined}>
-                    {w}
-                  </div>
-                ))}
+                <MonthGrid
+                  year={current.year}
+                  month={current.month}
+                  specialDays={specialDays}
+                  today={today}
+                  lang={lang}
+                  direction={direction}
+                  onSelectDay={setOpenDay}
+                  onSwipe={step}
+                />
+
+                <div className="legend">
+                  <span><i className="swatch poya" />{t('legend.poya')}</span>
+                  <span><i className="swatch holiday" />{t('legend.holiday')}</span>
+                  <span><i className="swatch merc" />{t('legend.mercantile')}</span>
+                </div>
               </div>
-              <div className="cal-grid">
-                {cells.map((cell) => {
-                  const items = cell.inMonth ? specialDays.get(cell.iso) ?? [] : [];
-                  const isPoya = items.some((d) => d.type === 'poya');
-                  const isHoliday = items.some((d) => d.type === 'holiday');
-                  const isMerc = items.some((d) => d.mercantile);
-                  const classes = [
-                    'cal-day',
-                    !cell.inMonth && 'out',
-                    cell.weekend && 'weekend',
-                    isPoya && 'poya',
-                    isHoliday && 'holiday',
-                    isMerc && 'merc',
-                    cell.iso === today && 'today',
-                  ]
-                    .filter(Boolean)
-                    .join(' ');
-                  return (
-                    <div key={cell.iso} className={classes}>
-                      <span className="day-num">{cell.day}</span>
-                      {(isPoya || isMerc) && (
-                        <span className="day-badges">
-                          {isPoya && <span className="badge badge-poya">{t('badge.poya')}</span>}
-                          {isMerc && <span className="badge badge-merc">{t('badge.mercantile')}</span>}
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
 
-            <div className="legend">
-              <span><i className="swatch poya" />{t('legend.poya')}</span>
-              <span><i className="swatch holiday" />{t('legend.holiday')}</span>
-              <span><i className="swatch merc" />{t('legend.mercantile')}</span>
-            </div>
-
-            <section className="month-list">
-              <h2>{t('calendar.thisMonth')}</h2>
-              {monthList.length === 0 ? (
-                <p className="empty">{t('calendar.noSpecialDays')}</p>
-              ) : (
-                <ul>
-                  {monthList.map(([date, items]) => {
-                    const d = new Date(`${date}T00:00:00`);
-                    return (
-                      <li key={date}>
-                        <div className="date-chip">
-                          <strong>{d.getDate()}</strong>
-                          <small>
-                            {new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(d)}
-                          </small>
-                        </div>
-                        <div className="names">
-                          {items.map((item, i) => (
-                            <div key={i} className={`name ${item.type}`}>
-                              {localize(item.name, lang)}
-                              {item.mercantile && (
-                                <span className="badge badge-merc">{t('badge.mercantile')}</span>
-                              )}
+              <section className="month-list">
+                <h2>{t('calendar.thisMonth')}</h2>
+                {monthList.length === 0 ? (
+                  <p className="empty">{t('calendar.noSpecialDays')}</p>
+                ) : (
+                  <ul>
+                    {monthList.map(([date, items]) => {
+                      const d = new Date(`${date}T00:00:00`);
+                      const isPoya = items.some((x) => x.type === 'poya');
+                      return (
+                        <li key={date}>
+                          <button type="button" onClick={() => setOpenDay(date)}>
+                            <div className={`date-chip ${isPoya ? 'poya' : 'holiday'}`}>
+                              <strong>{d.getDate()}</strong>
+                              <small>
+                                {names.weekdaysShort[mondayIndex(d)]}
+                              </small>
                             </div>
-                          ))}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </section>
-          </div>
-        )}
+                            <div className="names">
+                              {items.map((item, i) => (
+                                <div key={i} className={`name ${item.type}`}>
+                                  {localize(item.name, lang)}
+                                  {item.mercantile && (
+                                    <span className="badge badge-merc">{t('badge.mercantile')}</span>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
+            </div>
+          )}
+        </div>
+
+        <DaySheet
+          date={openDay}
+          items={openDay ? specialDays.get(openDay) ?? [] : []}
+          today={today}
+          lang={lang}
+          onClose={() => setOpenDay(null)}
+        />
+        <MonthPicker
+          isOpen={pickerOpen}
+          years={years}
+          year={current.year}
+          month={current.month}
+          onSelect={(year, month) => {
+            goTo({ year, month });
+            setPickerOpen(false);
+          }}
+          onClose={() => setPickerOpen(false)}
+        />
+        <IonLoading isOpen={pdfBusy} message={t('calendar.pdfPreparing', { year: current.year })} />
+        <IonToast
+          isOpen={pdfError}
+          message={t('calendar.pdfFailed')}
+          duration={3000}
+          onDidDismiss={() => setPdfError(false)}
+        />
       </IonContent>
     </IonPage>
+  );
+}
+
+function CalendarSkeleton({ label }: { label: string }) {
+  return (
+    <div className="cal-skeleton" aria-busy="true" aria-label={label}>
+      <IonSkeletonText animated className="sk-title" />
+      <div className="cal-card sk-grid">
+        {Array.from({ length: 35 }, (_, i) => (
+          <IonSkeletonText key={i} animated className="sk-cell" />
+        ))}
+      </div>
+    </div>
   );
 }

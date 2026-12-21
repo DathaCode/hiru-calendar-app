@@ -1,0 +1,178 @@
+/* Year PDF layout. Fixed width and fixed light colours, independent of the app theme. */
+
+.print-root {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 1000px;
+  font-family: 'Inter Variable', 'Noto Sans Sinhala', 'Noto Sans Tamil', sans-serif;
+  color: #1f232a;
+  background: #ffffff;
+}
+
+.print-month {
+  width: 1000px;
+  background: #ffffff;
+  padding: 28px;
+  box-sizing: border-box;
+}
+
+.print-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-radius: 18px 18px 0 0;
+  background: linear-gradient(90deg, rgba(215, 143, 38, 0.16), rgba(254, 230, 4, 0.22));
+}
+
+.print-logos {
+  display: flex;
+  gap: 14px;
+}
+
+.print-logos img {
+  height: 86px;
+  width: auto;
+}
+
+.print-header h1 {
+  margin: 0;
+  font-size: 46px;
+  font-weight: 900;
+  color: #835924;
+}
+
+.print-header h1 span {
+  color: #dc3545;
+}
+
+.print-weekdays,
+.print-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.print-weekdays div {
+  padding: 10px 0;
+  text-align: center;
+  font-weight: 800;
+  font-size: 15px;
+  color: #835924;
+  background: rgba(254, 230, 4, 0.1);
+  border-bottom: 1px solid #eee;
+}
+
+.print-weekdays .weekend {
+  color: #dc3545;
+}
+
+.print-grid {
+  border-left: 1px solid #eee;
+}
+
+.print-day {
+  min-height: 112px;
+  padding: 8px;
+  border-right: 1px solid #eee;
+  border-bottom: 1px solid #eee;
+  box-sizing: border-box;
+}
+
+.print-day .num {
+  font-weight: 900;
+  font-size: 18px;
+}
+
+.print-day.weekend .num {
+  color: #dc3545;
+}
+
+.print-day.out .num {
+  opacity: 0.3;
+}
+
+.print-day.holiday {
+  background: rgba(254, 230, 4, 0.22);
+}
+
+.print-day.poya {
+  background: rgba(215, 143, 38, 0.18);
+}
+
+.print-day.merc:not(.poya):not(.holiday) {
+  background: rgba(131, 89, 36, 0.12);
+}
+
+.print-day .badges span {
+  display: inline-block;
+  margin: 4px 4px 0 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.print-day .badges .b-poya {
+  background: #d78f26;
+}
+
+.print-day .badges .b-merc {
+  background: #835924;
+}
+
+.print-day .name {
+  margin-top: 5px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #835924;
+}
+
+.print-footer {
+  padding: 14px 4px 0;
+}
+
+.print-legend {
+  display: flex;
+  gap: 22px;
+  justify-content: flex-end;
+  font-size: 14px;
+  font-weight: 700;
+  color: #835924;
+}
+
+.print-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.print-legend i {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.print-legend i.poya {
+  background: rgba(215, 143, 38, 0.5);
+}
+
+.print-legend i.holiday {
+  background: rgba(254, 230, 4, 0.6);
+}
+
+.print-legend i.merc {
+  background: rgba(131, 89, 36, 0.35);
+}
+
+.print-footer-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 14px;
+  border-radius: 10px;
+}

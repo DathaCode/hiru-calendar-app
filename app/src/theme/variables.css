@@ -1,4 +1,4 @@
-/* Hiru brand colours and Ionic theme. Phase 1 refines these with the Hiru team. */
+/* Hiru brand colours and Ionic theme. */
 
 :root {
   --hiru-orange: #d78f26;
@@ -32,14 +32,13 @@
   --ion-color-secondary-tint: #8f6a3a;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --hiru-brown: #e0b56e;
-    --hiru-red: #ff6b6b;
-    --card-bg: #1e1e1e;
-    --ion-background-color: #121212;
-    --cal-holiday-bg: rgba(254, 230, 4, 0.16);
-    --cal-poya-bg: rgba(215, 143, 38, 0.24);
-    --cal-merc-bg: rgba(224, 181, 110, 0.14);
-  }
+/* Dark theme: the class is set from Settings (follow phone, light or dark). */
+:root.ion-palette-dark {
+  --hiru-brown: #e0b56e;
+  --hiru-red: #ff6b6b;
+  --card-bg: #1e1e1e;
+  --ion-background-color: #121212;
+  --cal-holiday-bg: rgba(254, 230, 4, 0.16);
+  --cal-poya-bg: rgba(215, 143, 38, 0.24);
+  --cal-merc-bg: rgba(224, 181, 110, 0.14);
 }

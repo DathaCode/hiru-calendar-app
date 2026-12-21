@@ -4,7 +4,7 @@ A mobile calendar app for Hiru TV / Hiru FM (Sri Lanka). It shows Poya days and 
 
 One React codebase ships to **Android** and **iOS** using [Capacitor](https://capacitorjs.com/). The full roadmap is in [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md).
 
-> **Version 2 is in progress.** Phase 0 (year-free foundation) is done. The v1 app (2026 only) is kept for reference in [legacy/HiruCalendarApp](legacy/HiruCalendarApp).
+> **Version 2 is in progress.** Phase 0 (year-free foundation) and Phase 1 (app shell and UI) are done. The v1 app (2026 only) is kept for reference in [legacy/HiruCalendarApp](legacy/HiruCalendarApp).
 
 <p align="center">
   <img src="SS%20HiruCalendarApp/Screenshot_20251218_130603.png" width="260" alt="v1: January 2026">
@@ -35,9 +35,13 @@ One React codebase ships to **Android** and **iOS** using [Capacitor](https://ca
 ├── docs/PROJECT_PLAN.md          Roadmap, architecture, task checklist
 ├── app/                          ★ The mobile app (React + Ionic + Capacitor)
 │   ├── src/
-│   │   ├── calendar/             Calendar screen and month-grid logic
+│   │   ├── App.tsx               Tab bar and routes
+│   │   ├── calendar/             Calendar screen, month grid, day sheet, month picker, year PDF
 │   │   ├── content/              Content types, loader (bundled → cache → CDN), React hooks
-│   │   ├── i18n/                 English, Sinhala and Tamil text
+│   │   ├── i18n/                 English, Sinhala and Tamil text, incl. month and weekday names
+│   │   ├── settings/             Language, theme and text size (saved on the phone), first-launch language screen
+│   │   ├── pages/                More (settings and about)
+│   │   ├── components/           Shared pieces ("coming soon" page)
 │   │   └── theme/                Hiru colours (light and dark)
 │   ├── public/
 │   │   ├── content/              Calendar data bundled in the app (works offline)

@@ -40,14 +40,3 @@ export function buildMonthGrid(year: number, month: number): GridCell[] {
   }
   return cells;
 }
-
-/** Monday-first weekday names in the given locale. */
-export function weekdayNames(locale: string, style: 'short' | 'narrow' = 'short'): string[] {
-  const fmt = new Intl.DateTimeFormat(locale, { weekday: style });
-  // 2024-01-01 was a Monday.
-  return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2024, 0, 1 + i)));
-}
-
-export function monthName(locale: string, month: number): string {
-  return new Intl.DateTimeFormat(locale, { month: 'long' }).format(new Date(2024, month, 1));
-}

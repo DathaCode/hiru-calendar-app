@@ -1,12 +1,23 @@
 {
   "appName": "Hiru Calendar",
+  "tabs": {
+    "calendar": "Calendar",
+    "programs": "Programs",
+    "events": "Events",
+    "avurudu": "Avurudu",
+    "more": "More"
+  },
   "calendar": {
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
     "today": "Today",
     "thisMonth": "Special days this month",
     "noSpecialDays": "No special days this month",
-    "loading": "Loading calendar…"
+    "loading": "Loading calendar…",
+    "jumpTo": "Go to month",
+    "downloadPdf": "Download {{year}} calendar (PDF)",
+    "pdfPreparing": "Preparing the {{year}} calendar…",
+    "pdfFailed": "Couldn't create the PDF. Please try again."
   },
   "legend": {
     "poya": "Poya",
@@ -16,5 +27,72 @@
   "badge": {
     "poya": "Poya",
     "mercantile": "Merc"
+  },
+  "day": {
+    "noSpecial": "An ordinary day. Notes and reminders are coming soon.",
+    "close": "Close",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "yesterday": "Yesterday",
+    "inDays": "In {{n}} days",
+    "daysAgo": "{{n}} days ago"
+  },
+  "comingSoon": {
+    "title": "Coming soon",
+    "programs": "Hiru TV and FM program schedules, with reminders before your favourite shows.",
+    "events": "Hiru concerts, shows and events, with reminders and sharing.",
+    "avurudu": "Avurudu Nekath times with a countdown and reminders."
+  },
+  "more": {
+    "title": "More",
+    "settings": "Settings",
+    "language": "Language",
+    "theme": "Appearance",
+    "themeSystem": "Same as phone",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "textSize": "Text size",
+    "textSmall": "Small",
+    "textNormal": "Normal",
+    "textLarge": "Large",
+    "about": "About",
+    "version": "Version",
+    "aboutText": "Hiru Calendar by Hiru TV and Hiru FM. Holiday dates follow the Government of Sri Lanka gazette."
+  },
+  "dates": {
+    "months": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
+    "weekdaysShort": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun"
+    ],
+    "weekdaysLong": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ],
+    "fullDate": "{{weekday}}, {{day}} {{month}}",
+    "monthYear": "{{month}} {{year}}"
   }
 }

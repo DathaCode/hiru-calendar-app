@@ -1,0 +1,59 @@
+.lang-picker {
+  --background: linear-gradient(180deg, rgba(254, 230, 4, 0.25), rgba(215, 143, 38, 0.18) 45%, var(--ion-background-color));
+}
+
+.lang-wrap {
+  min-height: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: calc(48px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.lang-logos {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.lang-logos img {
+  height: 84px;
+  width: auto;
+}
+
+.lang-wrap h1 {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--hiru-brown);
+  margin: 0 0 8px;
+}
+
+.lang-sub {
+  color: var(--ion-color-medium-shade);
+  margin: 0 0 28px;
+  line-height: 1.5;
+}
+
+.lang-options {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lang-option {
+  --border-radius: 16px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-transform: none;
+}
+
+.lang-note {
+  margin-top: 24px;
+  font-size: 0.8rem;
+  color: var(--ion-color-medium);
+}

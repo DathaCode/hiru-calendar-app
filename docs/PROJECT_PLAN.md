@@ -151,13 +151,14 @@ Tick items as they are done. Each phase ends with a working build on a real Andr
 - [ ] Milestone: app shows 2026 and 2027 calendars on an Android phone with no internet (checked in the browser; phone test pending)
 
 ### Phase 1: App shell & UI (2–3 weeks)
-- [ ] Bottom tab navigation: Calendar, Programs, Events, Avurudu, More
-- [ ] Calendar month view: swipe, Today button, colour-coded Poya / holiday / mercantile days, legend
-- [ ] Day detail sheet (special days, events, notes, reminders)
-- [ ] Year PDF download (rebuilt for the new layout)
-- [ ] i18next with `en`, `si`, `ta` files; first-launch language picker; Noto Sans Sinhala / Tamil fonts
-- [ ] Dark mode, adjustable text size, safe areas, tablet layout
-- [ ] Loading skeletons, empty and offline states
+- [x] Bottom tab navigation: Calendar, Programs, Events, Avurudu (shown 1 March–30 April), More. Programs, Events and Avurudu show "coming soon" until Phase 3
+- [x] Calendar month view: swipe, Today button, month picker, colour-coded Poya / holiday / mercantile days, legend
+- [x] Day detail sheet (special days, "in N days"); events, notes and reminders join in Phase 3
+- [x] Year PDF download (rebuilt; share sheet on phones, in the chosen language)
+- [x] i18next with `en`, `si`, `ta` files; first-launch language picker; Noto Sans Sinhala / Tamil fonts; month and weekday names in our own files (browsers lack Sinhala date data)
+- [ ] Sinhala and Tamil holiday names in the holiday data (`name.si`, `name.ta`)
+- [x] Dark mode (follow phone / light / dark), adjustable text size, safe areas, tablet layout
+- [x] Loading skeletons and empty states (content is bundled, so the calendar needs no offline state)
 - [ ] Milestone: UI review with Hiru team (screenshots in all three languages)
 
 ### Phase 2: AWS backend & admin panel (2–3 weeks)

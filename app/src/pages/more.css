@@ -1,0 +1,22 @@
+.more-wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding-bottom: 24px;
+}
+
+.more-wrap ion-segment {
+  margin: 4px 0 10px;
+}
+
+.more-wrap .ts-small {
+  font-size: 0.85em;
+}
+
+.more-wrap .ts-large {
+  font-size: 1.15em;
+}
+
+.about-text {
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}

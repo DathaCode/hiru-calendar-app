@@ -1,6 +1,8 @@
+/* ---------- Header ---------- */
+
 .cal-toolbar {
   --background: linear-gradient(90deg, rgba(215, 143, 38, 0.14), rgba(254, 230, 4, 0.18));
-  --min-height: 64px;
+  --min-height: 60px;
 }
 
 .brand-row {
@@ -11,24 +13,37 @@
 }
 
 .brand-logo {
-  height: 44px;
+  height: 42px;
   width: auto;
 }
 
-.cal-loading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 60%;
-  color: var(--ion-color-medium);
-}
+/* ---------- Layout ---------- */
 
 .cal-shell {
-  max-width: 720px;
+  max-width: 1100px;
   margin: 0 auto;
-  padding: 8px 12px calc(24px + env(safe-area-inset-bottom));
+  padding: 8px 12px 24px;
 }
+
+.cal-layout {
+  display: grid;
+  gap: 8px;
+}
+
+/* Tablets and landscape: calendar left, list right. */
+@media (min-width: 900px) {
+  .cal-layout {
+    grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .month-list {
+    position: sticky;
+    top: 8px;
+  }
+}
+
+/* ---------- Month navigation ---------- */
 
 .month-nav {
   display: flex;
@@ -37,22 +52,41 @@
 }
 
 .month-title {
-  margin: 0;
-  font-size: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 0;
+  padding: 6px 10px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 1.45rem;
   font-weight: 800;
   color: var(--hiru-brown);
-  text-align: center;
+  cursor: pointer;
+}
+
+.month-title:active {
+  background: rgba(var(--ion-color-primary-rgb), 0.12);
 }
 
 .month-year {
   color: var(--hiru-red);
 }
 
+.month-caret {
+  font-size: 0.9rem;
+  opacity: 0.6;
+}
+
+/* ---------- Month grid ---------- */
+
 .cal-card {
   background: var(--card-bg);
   border-radius: 20px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
   overflow: hidden;
+  touch-action: pan-y;
 }
 
 .cal-weekdays,
@@ -62,9 +96,9 @@
 }
 
 .cal-weekdays div {
-  padding: 10px 0;
+  padding: 10px 0 6px;
   text-align: center;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   color: var(--hiru-brown);
@@ -74,17 +108,65 @@
   color: var(--hiru-red);
 }
 
+.cal-grid {
+  padding: 2px 4px 6px;
+}
+
+.cal-grid.slide-next {
+  animation: slide-from-right 0.22s ease-out;
+}
+
+.cal-grid.slide-prev {
+  animation: slide-from-left 0.22s ease-out;
+}
+
+@keyframes slide-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+@keyframes slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cal-grid.slide-next,
+  .cal-grid.slide-prev {
+    animation: none;
+  }
+}
+
 .cal-day {
-  position: relative;
-  aspect-ratio: 1 / 1.05;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ion-text-color);
+  font: inherit;
+  cursor: pointer;
+  min-height: 3.4rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
   gap: 2px;
-  padding-top: 8px;
+  padding: 7px 2px 4px;
   margin: 2px;
   border-radius: 12px;
+  overflow: hidden;
+  transition: transform 0.08s ease;
+}
+
+.cal-day:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.cal-day:disabled {
+  cursor: default;
 }
 
 .day-num {
@@ -128,6 +210,33 @@
   gap: 2px;
 }
 
+/* Holiday names inside cells only where there is room. */
+.day-names {
+  display: none;
+}
+
+@media (min-width: 600px) {
+  .cal-day {
+    min-height: 6.2rem;
+    align-items: flex-start;
+    padding: 8px;
+    text-align: start;
+  }
+  .day-badges {
+    justify-content: flex-start;
+  }
+  .day-num {
+    font-size: 1.1rem;
+  }
+  .day-names {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--hiru-brown);
+  }
+}
+
 .badge {
   display: inline-block;
   font-size: 0.55rem;
@@ -145,9 +254,11 @@
 }
 
 .badge-merc {
-  background: var(--hiru-brown);
+  background: #835924;
   color: #fff;
 }
+
+/* ---------- Legend ---------- */
 
 .legend {
   display: flex;
@@ -156,7 +267,7 @@
   justify-content: center;
   margin: 14px 0 6px;
   font-size: 0.8rem;
-  color: var(--ion-color-medium-shade);
+  color: var(--ion-color-step-600, var(--ion-color-medium));
 }
 
 .legend span {
@@ -184,6 +295,8 @@
   background: var(--cal-merc-bg-strong);
 }
 
+/* ---------- Special days list ---------- */
+
 .month-list h2 {
   font-size: 1rem;
   font-weight: 700;
@@ -199,7 +312,14 @@
   gap: 8px;
 }
 
-.month-list li {
+.month-list li button {
+  width: 100%;
+  appearance: none;
+  border: 0;
+  font: inherit;
+  color: var(--ion-text-color);
+  text-align: start;
+  cursor: pointer;
   display: flex;
   gap: 12px;
   align-items: center;
@@ -209,14 +329,25 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
+.month-list li button:active {
+  transform: scale(0.98);
+}
+
 .date-chip {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 44px;
+  min-width: 46px;
   padding: 4px 0;
   border-radius: 10px;
+}
+
+.date-chip.poya {
   background: var(--cal-poya-bg);
+}
+
+.date-chip.holiday {
+  background: var(--cal-holiday-bg);
 }
 
 .date-chip strong {
@@ -226,7 +357,7 @@
 
 .date-chip small {
   font-size: 0.7rem;
-  color: var(--ion-color-medium-shade);
+  opacity: 0.7;
 }
 
 .names .name {
@@ -247,11 +378,142 @@
   margin: 0 4px;
 }
 
-@media (min-width: 600px) {
-  .day-num {
-    font-size: 1.15rem;
-  }
-  .badge {
-    font-size: 0.65rem;
-  }
+/* ---------- Skeleton ---------- */
+
+.cal-skeleton .sk-title {
+  width: 55%;
+  height: 28px;
+  margin: 14px auto 16px;
+  border-radius: 10px;
+}
+
+.sk-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  padding: 12px;
+}
+
+.sk-cell {
+  height: 46px;
+  margin: 0;
+  border-radius: 12px;
+}
+
+/* ---------- Day sheet ---------- */
+
+.day-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 8px 0 18px;
+}
+
+.day-sheet-num {
+  min-width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(135deg, var(--hiru-orange), #835924);
+}
+
+.day-sheet-weekday {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.day-sheet-month {
+  color: var(--ion-color-medium);
+}
+
+.day-sheet-relative {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ion-color-primary);
+}
+
+.day-sheet-empty {
+  color: var(--ion-color-medium);
+}
+
+.day-sheet-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.day-sheet-list li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--cal-holiday-bg);
+}
+
+.day-sheet-list li.poya {
+  background: var(--cal-poya-bg);
+}
+
+.day-sheet-list .dot {
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--hiru-yellow);
+}
+
+.day-sheet-list .dot.poya {
+  background: var(--hiru-orange);
+}
+
+.day-sheet-list .name {
+  font-weight: 700;
+}
+
+.day-sheet-list .kinds {
+  font-size: 0.8rem;
+  color: var(--ion-color-medium);
+}
+
+/* ---------- Month picker ---------- */
+
+.picker-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 8px 0 14px;
+}
+
+.picker-months {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.picker-months button {
+  appearance: none;
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  padding: 14px 4px;
+  border-radius: 14px;
+  background: var(--card-bg);
+  color: var(--ion-text-color);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+}
+
+.picker-months button.active {
+  background: var(--ion-color-primary);
+  color: #fff;
 }
