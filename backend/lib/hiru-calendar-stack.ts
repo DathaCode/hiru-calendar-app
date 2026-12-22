@@ -259,8 +259,8 @@ export class HiruCalendarStack extends Stack {
     const api = new apigw.HttpApi(this, 'AdminApi', {
       apiName: 'hiru-calendar-admin',
       corsPreflight: {
-        // Admin panel, plus the mobile app's WebView origins (Android, iOS) for push registration.
-        allowOrigins: [...adminOrigins, 'https://localhost', 'capacitor://localhost'],
+        // Admin panel only. The app registers for push with native HTTP, which has no CORS.
+        allowOrigins: adminOrigins,
         allowHeaders: ['authorization', 'content-type'],
         allowMethods: [apigw.CorsHttpMethod.ANY],
         maxAge: Duration.hours(1),

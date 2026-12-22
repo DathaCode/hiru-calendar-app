@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useIonRouter } from '@ionic/react';
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { PushNotifications, type Token } from '@capacitor/push-notifications';
 import { useSettings } from '../settings/context';
@@ -17,12 +17,13 @@ async function sendRegistration() {
   if (!token) return;
   const body = JSON.stringify({ token, platform: platform(), ...prefs });
   if (body === lastSent) return;
-  const res = await fetch(`${API_URL}/devices`, {
-    method: 'POST',
+  // Native HTTP: the WebView's origin (capacitor://localhost on iOS) can't pass API Gateway CORS.
+  const res = await CapacitorHttp.post({
+    url: `${API_URL}/devices`,
     headers: { 'content-type': 'application/json' },
-    body,
+    data: JSON.parse(body),
   });
-  if (!res.ok) throw new Error(`push registration ${res.status}`);
+  if (res.status >= 300) throw new Error(`push registration ${res.status}`);
   lastSent = body;
 }
 
