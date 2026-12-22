@@ -29,10 +29,10 @@ Status: draft, 21 Dec 2026. Neither app is in a store yet, so v2 is the first pu
 ```
  Hiru staff                                   Public users
      |                                              |
- Admin panel (React, Amplify Hosting)          Mobile app (Capacitor + React)
+ Admin panel (React, S3 + CloudFront)          Mobile app (Capacitor + React)
      | sign-in: Cognito                             |  reads JSON, caches offline
      v                                              v
- AppSync / API ──> DynamoDB  ──publish Lambda──>  S3  ──>  CloudFront (content CDN)
+ API Gateway + Lambda ──> DynamoDB ──Publish──> S3 ──> CloudFront (content CDN)
                                    |                         manifest.json
                                    |                         holidays/2027.json
                                    |                         events.json
@@ -65,7 +65,7 @@ Status: draft, 21 Dec 2026. Neither app is in a store yet, so v2 is the first pu
 - The admin panel's **Send push** button calls a Lambda that publishes to the chosen topic, and can schedule pushes (e.g. each Nekath time) with EventBridge Scheduler.
 
 ### Other AWS pieces
-- **Infrastructure as code**: Amplify Gen 2 (TypeScript), which covers Cognito, the data API, Lambdas and hosting, with custom CDK for S3/CloudFront/SNS. Everything is reproducible from the repo.
+- **Infrastructure as code**: AWS CDK (TypeScript) in `backend/`, one stack `HiruCalendar` in **ap-south-1 (Mumbai)**: DynamoDB, the content and admin S3 buckets with CloudFront, Cognito, an HTTP API with one Lambda. Everything is reproducible from the repo with `npm run deploy`. (Plain CDK was chosen over Amplify Gen 2: fewer moving parts and full control of the CloudFront cache rules.)
 - **Crash reporting / analytics**: not Amazon Pinpoint (end of support in 2026). Use Sentry (free tier) for crashes and CloudFront logs for usage, or add Firebase Analytics later if wanted.
 - **Expected cost**: low. S3, CloudFront, Lambda and DynamoDB at this scale are mostly within free tiers or a few dollars a month; SNS mobile push includes 1 million free deliveries a month. Confirm with the AWS Pricing Calculator once audience size is known.
 
@@ -113,7 +113,7 @@ hiru-calendar-app/
   app/        React + Ionic + Capacitor mobile app (replaces HiruCalendarApp/)
     android/  ios/  src/  public/content-fallback/
   admin/      React admin panel for staff
-  backend/    Amplify Gen 2 / CDK: Cognito, DynamoDB, Lambdas, S3, CloudFront, SNS
+  backend/    AWS CDK: Cognito, DynamoDB, Lambdas, S3, CloudFront, SNS
   docs/       this plan, release guides
 ```
 
@@ -162,14 +162,17 @@ Tick items as they are done. Each phase ends with a working build on a real Andr
 - [ ] Milestone: UI review with Hiru team (screenshots in all three languages)
 
 ### Phase 2: AWS backend & admin panel (2–3 weeks)
-- [ ] AWS access set up (IAM Identity Center user, region chosen, budget alert)
-- [ ] Amplify Gen 2 project in `backend/`: Cognito (staff only), DynamoDB tables
-- [ ] S3 content bucket + CloudFront distribution (+ custom domain and certificate)
-- [ ] Publish Lambda: DynamoDB → JSON files in S3, bump manifest versions, invalidate CloudFront
-- [ ] Admin panel in `admin/`: sign-in, CRUD for channels, events (with image upload), program line-up, special days, Nekath
-- [ ] Line-up CSV / Excel import with preview and validation
-- [ ] Trilingual text inputs with "missing translation" warnings
-- [ ] Staff roles: editor (draft) and publisher (publish + push)
+- [x] AWS access set up: IAM user for the CLI, region ap-south-1 (Mumbai)
+- [ ] AWS budget alert (Billing console, e.g. USD 20 a month)
+- [x] CDK project in `backend/`: Cognito (staff only, no self sign-up), DynamoDB single table, HTTP API + Lambda
+- [x] S3 content bucket + CloudFront distribution
+- [ ] Custom domains and certificates (when Hiru provides the domains)
+- [x] Publish: DynamoDB → JSON files in S3, bump manifest versions only for changed files, invalidate CloudFront
+- [x] Admin panel in `admin/`: sign-in, CRUD for channels, events (with image upload), program line-up, special days, Nekath
+- [x] Line-up CSV / Excel import with preview and validation
+- [x] Trilingual text inputs with "missing translation" warnings
+- [x] Staff roles: editor (draft) and publisher (publish + push)
+- [ ] First deploy to AWS, seed holidays and channels, create the first staff users
 - [ ] Milestone: a staff member publishes an event and it appears in the app without a build
 
 ### Phase 3: Features (3–4 weeks)
@@ -216,7 +219,7 @@ Tick items as they are done. Each phase ends with a working build on a real Andr
 
 - [ ] Google Play developer account registered as an **organisation** (needs D-U-N-S number; avoids the 12-tester / 14-day rule for new personal accounts)
 - [ ] Apple Developer Program, organisation enrolment
-- [ ] AWS: an IAM user or SSO role for development (not the root account), region choice (e.g. ap-south-1 Mumbai or ap-southeast-1 Singapore)
+- [x] AWS: an IAM user for development (not the root account), region ap-south-1 (Mumbai)
 - [ ] Firebase project (free) for the FCM credential only
 - [ ] Final list of TV and FM channels with logos, colours and live-stream links
 - [ ] Source of the program schedule (export from the broadcast system, or manual entry)

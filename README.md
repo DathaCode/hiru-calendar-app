@@ -4,7 +4,7 @@ A mobile calendar app for Hiru TV / Hiru FM (Sri Lanka). It shows Poya days and 
 
 One React codebase ships to **Android** and **iOS** using [Capacitor](https://capacitorjs.com/). The full roadmap is in [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md).
 
-> **Version 2 is in progress.** Phase 0 (year-free foundation) and Phase 1 (app shell and UI) are done. The v1 app (2026 only) is kept for reference in [legacy/HiruCalendarApp](legacy/HiruCalendarApp).
+> **Version 2 is in progress.** Phase 0 (year-free foundation), Phase 1 (app shell and UI) and the Phase 2 code (AWS backend and admin panel) are done; the first AWS deploy is pending. The v1 app (2026 only) is kept for reference in [legacy/HiruCalendarApp](legacy/HiruCalendarApp).
 
 <p align="center">
   <img src="SS%20HiruCalendarApp/Screenshot_20251218_130603.png" width="260" alt="v1: January 2026">
@@ -21,6 +21,7 @@ One React codebase ships to **Android** and **iOS** using [Capacitor](https://ca
 - [Getting started](#getting-started)
 - [Day-to-day development](#day-to-day-development)
 - [Calendar content](#calendar-content)
+- [Backend and admin panel (AWS)](#backend-and-admin-panel-aws)
 - [Releasing to Google Play (Android)](#releasing-to-google-play-android)
 - [Releasing to the App Store (iOS)](#releasing-to-the-app-store-ios)
 - [Signing keys and secrets](#signing-keys-and-secrets)
@@ -49,11 +50,12 @@ One React codebase ships to **Android** and **iOS** using [Capacitor](https://ca
 │   ├── capacitor.config.ts       App ID and name
 │   ├── android/                  Native Android project (open in Android Studio)
 │   └── ios/                      Native iOS project (open in Xcode on the Mac)
+├── shared/content.ts             Content JSON types, shared by app, admin and backend
+├── backend/                      AWS CDK stack, API Lambda, seed and user scripts
+├── admin/                        Staff web panel (React + Mantine)
 ├── legacy/HiruCalendarApp/       v1 app (single HTML file), reference only
 └── SS HiruCalendarApp/           v1 screenshots
 ```
-
-Later phases add `admin/` (staff web panel) and `backend/` (AWS).
 
 ## App identity and versions
 
@@ -133,9 +135,51 @@ A holiday entry:
 - `name` can also have `si` and `ta`. English is used when a translation is missing.
 - **The calendar shows every year that has a file in the manifest.** To add 2028, add `holidays/2028.json` and list it in `manifest.json`.
 
-**Updating without a new build (from Phase 2):** set `VITE_CONTENT_BASE_URL` (see `app/.env.example`) to the CloudFront address. The app then checks the remote `manifest.json` and downloads any file whose `version` is higher than its own copy. Until then, the bundled files are used.
+**Updating without a new build:** set `VITE_CONTENT_BASE_URL` in `app/.env.local` (see `app/.env.example`) to the stack's `ContentUrl`. The app then checks the remote `manifest.json` and downloads any file whose `version` is higher than its own copy. Until then, the bundled files are used.
 
 Holiday data must be checked against the official government gazette and the CBSL bank holiday list.
+
+## Backend and admin panel (AWS)
+
+Everything runs in one CDK stack, `HiruCalendar`, in **ap-south-1 (Mumbai)**:
+
+| Piece | What it does |
+|---|---|
+| DynamoDB table | Draft content that staff edit: channels, events, holidays, line-ups, Nekath |
+| Content bucket + CloudFront | The published JSON and images the app reads (`ContentUrl`) |
+| Admin bucket + CloudFront | The admin panel website (`AdminUrl`) |
+| Cognito user pool | Staff sign-in. No self sign-up; groups `editors` and `publishers` |
+| HTTP API + Lambda | The admin panel's API (`ApiUrl`) |
+
+**Roles.** Editors can change drafts. Only publishers can press **Publish**. Publish turns the drafts into JSON files, uploads only the files that changed, raises their version in `manifest.json` and clears the CloudFront cache. Phones pick up the change within about 5 minutes.
+
+### First deploy (once)
+
+Needs the AWS CLI signed in with an IAM user (not root) that can create these resources.
+
+```bash
+cd backend
+npm install
+npm run bootstrap                 # one-time CDK setup for this account and region
+npm run deploy                    # builds admin/, deploys the stack, prints the URLs
+npm run seed                      # copies bundled holidays and the Hiru TV / FM channels into DynamoDB
+npm run create-user -- you@hirutv.lk publishers   # emails a temporary password
+```
+
+Then put the printed `ContentUrl` into `app/.env.local` as `VITE_CONTENT_BASE_URL`.
+
+### Later changes
+
+- Backend or admin code: `npm run deploy` in `backend/`. `npm run diff` shows what will change first.
+- Admin panel on your PC: `npm run admin-config` in `backend/` (writes `admin/public/config.json`), then `npm run dev` in `admin/` and open http://localhost:5174.
+- More staff: `npm run create-user -- name@hirutv.lk editors`.
+- Checks: `npm run typecheck` and `npm test` in `backend/`; `npm run lint`, `npm test` and `npm run build` in `admin/`.
+
+### Line-up import
+
+Program line-ups can be imported from CSV or Excel on the **Program line-up** page; the page has a template to download. Columns: `channel, date, start, end, title_en, title_si, title_ta, description_en, description_si, description_ta, category`. Dates can be `YYYY-MM-DD` or `DD/MM/YYYY`; times can be `19:30` or `7:30 PM`. Bad rows are listed with their row number and are not imported.
+
+The table and the content bucket are kept if the stack is ever deleted, so content is not lost by accident.
 
 ## Releasing to Google Play (Android)
 

@@ -1,0 +1,22 @@
+body {
+  margin: 0;
+}
+
+/* Sign-in screen: centred, Hiru colours. */
+[data-amplify-authenticator] {
+  --amplify-colors-brand-primary-80: #d78f26;
+  --amplify-colors-brand-primary-90: #bd7c1f;
+  --amplify-colors-brand-primary-100: #9b6519;
+  min-height: 100vh;
+  background: linear-gradient(180deg, rgba(254, 230, 4, 0.18), rgba(215, 143, 38, 0.12), #f7f5ef);
+}
+
+.signin-header {
+  text-align: center;
+  padding: 32px 0 16px;
+}
+
+.signin-header img {
+  height: 72px;
+  margin: 0 6px;
+}
