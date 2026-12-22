@@ -172,7 +172,8 @@ Tick items as they are done. Each phase ends with a working build on a real Andr
 - [x] Line-up CSV / Excel import with preview and validation
 - [x] Trilingual text inputs with "missing translation" warnings
 - [x] Staff roles: editor (draft) and publisher (publish + push)
-- [ ] First deploy to AWS, seed holidays and channels, create the first staff users
+- [x] First deploy to AWS (stack `HiruCalendar`, ap-south-1), seed holidays and channels
+- [x] Create the first publisher account (more staff: `npm run create-user` in `backend/`)
 - [ ] Milestone: a staff member publishes an event and it appears in the app without a build
 
 ### Phase 3: Features (3–4 weeks)
