@@ -171,5 +171,9 @@
     "save": "Save",
     "cancel": "Cancel",
     "delete": "Delete"
+  },
+  "widgets": {
+    "noSpecial": "No special day",
+    "avuruduSoon": "Nekath times coming soon"
   }
 }

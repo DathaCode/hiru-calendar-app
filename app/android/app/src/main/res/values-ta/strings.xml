@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_today_name">இன்று</string>
+    <string name="widget_today_description">இன்றைய தேதி, போயா தினங்கள், விடுமுறைகள் மற்றும் அடுத்த ஹிரு நிகழ்வு</string>
+    <string name="widget_month_name">இந்த மாதம்</string>
+    <string name="widget_month_description">போயா தினங்கள் மற்றும் விடுமுறைகள் குறிக்கப்பட்ட இந்த மாதம்</string>
+    <string name="widget_avurudu_name">புத்தாண்டு கவுண்ட்டவுன்</string>
+    <string name="widget_avurudu_description">சிங்கள தமிழ் புத்தாண்டுக்கான நாட்கள்</string>
+</resources>

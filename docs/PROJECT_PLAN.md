@@ -183,7 +183,7 @@ Tick items as they are done. Each phase ends with a working build on a real Andr
 - [x] Local reminders: personal, program, event, Poya eve, holiday, Nekath; exact-alarm permission on Android (code done; test on phones)
 - [x] Push backend: SNS topics, devices table, `npm run push-setup` to connect FCM and APNs
 - [ ] Push keys: Firebase project (service account JSON + `google-services.json`), APNs key; then `npm run push-setup` and builds with `VITE_PUSH_ENABLED=true`
-- [ ] Deploy the Phase 3 backend changes
+- [x] Deploy the Phase 3 backend changes
 - [x] Token registration API (API Gateway + Lambda → SNS endpoint + topic subscriptions)
 - [x] Notification topic settings in the app; tapping a push opens the right screen
 - [x] Admin "Send push" (now or scheduled via EventBridge Scheduler)
@@ -191,10 +191,12 @@ Tick items as they are done. Each phase ends with a working build on a real Andr
 - [ ] Milestone: Avurudu feature complete with 2027 Nekath data (by early March 2027)
 
 ### Phase 4: Widgets (2 weeks)
-- [ ] Capacitor bridge to write a widget data snapshot (SharedPreferences / App Group)
-- [ ] Android widgets in Kotlin (Jetpack Glance): Today, Month, Avurudu countdown
-- [ ] iOS widgets in SwiftUI / WidgetKit on the Mac: same three
-- [ ] Widgets refresh at midnight and when content changes
+- [x] Capacitor bridge to write a widget data snapshot (SharedPreferences / App Group); see `docs/WIDGETS.md`
+- [x] Android widgets: Today, Month, Avurudu countdown (Java + RemoteViews instead of Glance: no Kotlin/Compose build setup in a Java project)
+- [ ] First Android build in Android Studio (code not yet compiled: no JDK on the dev laptop)
+- [x] iOS widgets in SwiftUI / WidgetKit: same three (source in `app/ios/HiruWidgets`)
+- [ ] On the Mac: add the Widget Extension target and App Group in Xcode (steps in `docs/WIDGETS.md`)
+- [x] Widgets refresh at midnight and when content changes
 - [ ] Milestone: widgets working on a real Android phone and iPhone
 
 ### Phase 5: QA & release (1–2 weeks)

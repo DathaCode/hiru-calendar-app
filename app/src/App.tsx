@@ -26,6 +26,7 @@ import EventsPage from './events/EventsPage';
 import ProgramsPage from './programs/ProgramsPage';
 import PushSync from './push/PushSync';
 import ReminderSync from './reminders/ReminderSync';
+import WidgetSync from './widgets/WidgetSync';
 import MorePage from './pages/MorePage';
 import LanguagePicker from './settings/LanguagePicker';
 import { SettingsProvider } from './settings/settings';
@@ -43,6 +44,7 @@ function Tabs() {
     <IonReactRouter>
       <ReminderSync />
       <PushSync />
+      <WidgetSync />
       <IonTabs>
         <IonRouterOutlet>
           <Route path="/calendar" element={<CalendarPage />} />

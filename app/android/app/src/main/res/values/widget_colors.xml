@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_bg">#FFFFFF</color>
+    <color name="widget_text">#1F1A12</color>
+    <color name="widget_muted">#7A6E5D</color>
+    <color name="widget_accent">#D78F26</color>
+    <color name="widget_poya_text">#B8701A</color>
+    <color name="widget_holiday_text">#C9302C</color>
+    <color name="widget_weekend_text">#C9302C</color>
+    <color name="widget_poya_bg">#40D78F26</color>
+    <color name="widget_holiday_bg">#66FEE604</color>
+</resources>

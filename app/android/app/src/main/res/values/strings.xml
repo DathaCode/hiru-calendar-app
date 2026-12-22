@@ -4,4 +4,10 @@
     <string name="title_activity_main">Hiru Calendar</string>
     <string name="package_name">lk.hirutv.calendar</string>
     <string name="custom_url_scheme">lk.hirutv.calendar</string>
+    <string name="widget_today_name">Today</string>
+    <string name="widget_today_description">Today\'s date, Poya days, holidays and the next Hiru event</string>
+    <string name="widget_month_name">This month</string>
+    <string name="widget_month_description">This month with Poya days and holidays marked</string>
+    <string name="widget_avurudu_name">Avurudu countdown</string>
+    <string name="widget_avurudu_description">Days to the Sinhala and Tamil New Year</string>
 </resources>

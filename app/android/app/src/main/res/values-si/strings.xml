@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_today_name">අද</string>
+    <string name="widget_today_description">අද දිනය, පෝය දින, නිවාඩු සහ ඊළඟ හිරු උත්සවය</string>
+    <string name="widget_month_name">මෙම මාසය</string>
+    <string name="widget_month_description">පෝය දින සහ නිවාඩු සලකුණු කළ මෙම මාසය</string>
+    <string name="widget_avurudu_name">අවුරුදු ගණන් කිරීම</string>
+    <string name="widget_avurudu_description">සිංහල හා දෙමළ අලුත් අවුරුද්දට දින</string>
+</resources>
