@@ -6,7 +6,14 @@ import i18n from '../i18n';
 import { SettingsContext, type Settings, type TextSize, type ThemeMode } from './context';
 
 const STORAGE_KEY = 'settings';
-const DEFAULTS: Settings = { language: null, theme: 'system', textSize: 'normal' };
+const DEFAULTS: Settings = {
+  language: null,
+  theme: 'system',
+  textSize: 'normal',
+  poyaReminders: true,
+  holidayReminders: true,
+  pushTopics: ['events', 'avurudu', 'holidays'],
+};
 const TEXT_SCALE: Record<TextSize, string> = { small: '90%', normal: '100%', large: '115%' };
 
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');

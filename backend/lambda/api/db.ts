@@ -17,6 +17,7 @@ import {
  *   NEKATH#<year>      <id>
  *   PROGRAM#<channel>  <YYYY-MM-DD>     one item holds a whole day's schedule
  *   META               publish          versions and hashes of published files
+ *   PUSH               <time>_<id>      push notifications sent or scheduled
  */
 export const keys = {
   channel: 'CHANNEL',
@@ -25,6 +26,7 @@ export const keys = {
   nekath: (year: number | string) => `NEKATH#${year}`,
   program: (channel: string) => `PROGRAM#${channel}`,
   meta: 'META',
+  push: 'PUSH',
 };
 
 export interface StoredItem<T = unknown> {

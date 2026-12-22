@@ -12,6 +12,6 @@ export default defineConfig({
   },
   build: {
     // Ionic is one large chunk; it loads from the phone, not the network.
-    chunkSizeWarningLimit: 1600,
+    chunkSizeWarningLimit: 1800,
   },
 });

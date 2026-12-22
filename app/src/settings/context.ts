@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { Language } from '../content/types';
+import type { Language, PushTopic } from '../content/types';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type TextSize = 'small' | 'normal' | 'large';
@@ -9,6 +9,12 @@ export interface Settings {
   language: Language | null;
   theme: ThemeMode;
   textSize: TextSize;
+  /** Reminder the evening before each Poya day. */
+  poyaReminders: boolean;
+  /** Reminder the evening before each public holiday. */
+  holidayReminders: boolean;
+  /** Push notification topics the user wants. */
+  pushTopics: PushTopic[];
 }
 
 export interface SettingsContextValue {

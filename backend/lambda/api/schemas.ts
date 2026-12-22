@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PUSH_TOPICS } from '../../../shared/content';
 
 /** Empty strings from form fields become "not set". */
 const optionalText = (max: number) =>
@@ -86,6 +87,37 @@ export const nekathSchema = z.object({
   direction: optionalLocalized(60),
   colour: optionalLocalized(60),
   order: z.number().int().min(0).max(999),
+  highlight: z.boolean().optional().transform((v) => v || undefined),
+});
+
+const pushTopic = z.enum(PUSH_TOPICS);
+
+/** App route a push opens, e.g. "/events/abc". Only in-app paths. */
+const route = z
+  .string()
+  .regex(/^\/[A-Za-z0-9/_-]{0,120}$/, 'Use an app path such as /events or /avurudu')
+  .optional()
+  .or(z.literal('').transform(() => undefined));
+
+/** A phone registering for push. Public: no sign-in, so keep it strict. */
+export const deviceSchema = z.object({
+  token: z.string().min(20).max(4096).regex(/^[A-Za-z0-9:_\-.]+$/, 'Invalid token'),
+  platform: z.enum(['android', 'ios', 'ios-sandbox']),
+  lang: z.enum(['en', 'si', 'ta']),
+  topics: z.array(pushTopic).max(PUSH_TOPICS.length).transform((t) => [...new Set(t)]),
+});
+
+export const pushSchema = z.object({
+  topic: pushTopic,
+  title: localized(80),
+  body: localized(240),
+  route,
+  /** Sri Lanka time "YYYY-MM-DDTHH:mm"; empty = send now. */
+  sendAt: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/, 'Use YYYY-MM-DDTHH:mm')
+    .optional()
+    .or(z.literal('').transform(() => undefined)),
 });
 
 export const programDaySchema = z.object({

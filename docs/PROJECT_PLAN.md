@@ -177,15 +177,17 @@ Tick items as they are done. Each phase ends with a working build on a real Andr
 - [ ] Milestone: a staff member publishes an event and it appears in the app without a build
 
 ### Phase 3: Features (3–4 weeks)
-- [ ] Events: list, featured banner, detail page, share, add to phone calendar
-- [ ] Programs: channel picker (TV / FM), Now & Next, day schedule, Watch / Listen live links
-- [ ] Notes on any day, stored on the phone
-- [ ] Local reminders: personal, program, event, Poya eve, holiday, Nekath; exact-alarm permission on Android
-- [ ] Push: Firebase project for FCM credential, APNs key, SNS platform applications
-- [ ] Token registration API (API Gateway + Lambda → SNS endpoint + topic subscriptions)
-- [ ] Notification topic settings in the app; tapping a push opens the right screen
-- [ ] Admin "Send push" (now or scheduled via EventBridge Scheduler)
-- [ ] Avurudu: countdown, Nekath list, "Remind me for all", seasonal tab
+- [x] Events: list, featured banner, detail page, share, add to phone calendar (Google Calendar link on Android, .ics on iOS), shown on the calendar day
+- [x] Programs: channel picker (TV / FM), Now & Next, day schedule, Watch / Listen live links
+- [x] Notes on any day, stored on the phone, with an optional reminder
+- [x] Local reminders: personal, program, event, Poya eve, holiday, Nekath; exact-alarm permission on Android (code done; test on phones)
+- [x] Push backend: SNS topics, devices table, `npm run push-setup` to connect FCM and APNs
+- [ ] Push keys: Firebase project (service account JSON + `google-services.json`), APNs key; then `npm run push-setup` and builds with `VITE_PUSH_ENABLED=true`
+- [ ] Deploy the Phase 3 backend changes
+- [x] Token registration API (API Gateway + Lambda → SNS endpoint + topic subscriptions)
+- [x] Notification topic settings in the app; tapping a push opens the right screen
+- [x] Admin "Send push" (now or scheduled via EventBridge Scheduler)
+- [x] Avurudu: countdown, Nekath list, "Remind me for all", seasonal tab (and a link in More all year)
 - [ ] Milestone: Avurudu feature complete with 2027 Nekath data (by early March 2027)
 
 ### Phase 4: Widgets (2 weeks)

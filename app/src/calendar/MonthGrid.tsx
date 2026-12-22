@@ -9,6 +9,10 @@ interface Props {
   year: number;
   month: number;
   specialDays: Map<string, SpecialDay[]>;
+  /** Days with a personal note. */
+  noteDays?: ReadonlySet<string>;
+  /** Days with a Hiru event. */
+  eventDays?: ReadonlySet<string>;
   today: string;
   lang: Language;
   /** -1 or 1: the direction of the last month change, for the slide animation. */
@@ -24,6 +28,8 @@ export default function MonthGrid({
   year,
   month,
   specialDays,
+  noteDays,
+  eventDays,
   today,
   lang,
   direction,
@@ -103,6 +109,12 @@ export default function MonthGrid({
                 </span>
               )}
               {dayNames.length > 0 && <span className="day-names">{dayNames.join(' · ')}</span>}
+              {cell.inMonth && (noteDays?.has(cell.iso) || eventDays?.has(cell.iso)) && (
+                <span className="day-dots" aria-hidden="true">
+                  {eventDays?.has(cell.iso) && <i className="dot-event" />}
+                  {noteDays?.has(cell.iso) && <i className="dot-note" />}
+                </span>
+              )}
             </button>
           );
         })}

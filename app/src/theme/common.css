@@ -1,0 +1,86 @@
+/* Pieces shared by several screens. */
+
+.page-wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 12px 14px 28px;
+}
+
+.empty-state {
+  padding: 56px 24px;
+  text-align: center;
+  color: var(--ion-color-medium);
+  line-height: 1.5;
+}
+
+.empty-state ion-icon {
+  font-size: 48px;
+  color: var(--hiru-orange);
+  opacity: 0.7;
+}
+
+.card {
+  background: var(--card-bg);
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+button.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--ion-color-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.muted {
+  color: var(--ion-color-medium);
+}
+
+/* Horizontal chip rows (channels, days). */
+.chip-row {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 14px 8px;
+  scrollbar-width: none;
+}
+.chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.12);
+  background: var(--card-bg);
+  color: var(--ion-text-color);
+  font: inherit;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chip img {
+  height: 22px;
+  width: auto;
+  border-radius: 4px;
+}
+.chip.selected {
+  border-color: var(--hiru-orange);
+  background: rgba(215, 143, 38, 0.14);
+  font-weight: 700;
+}
+.chip small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--ion-color-medium);
+  font-weight: 500;
+}

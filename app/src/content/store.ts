@@ -1,3 +1,5 @@
+import { App } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 import type { Manifest } from './types';
 
@@ -14,6 +16,16 @@ const BUNDLED_BASE = `${import.meta.env.BASE_URL}content`;
 const CACHE_PREFIX = 'content:';
 const MANIFEST_PATH = 'manifest.json';
 const FETCH_TIMEOUT_MS = 8000;
+const DOWNLOAD_CONCURRENCY = 6;
+
+/** Runs fn over items with at most `limit` running at once. Rejects if any call fails. */
+async function forEachLimit<T>(items: T[], limit: number, fn: (item: T) => Promise<void>) {
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) await fn(items[next++]);
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+}
 
 interface CachedFile {
   version: number;
@@ -60,6 +72,8 @@ class ContentStore {
   private listeners = new Set<Listener>();
   private snapshot: ContentSnapshot = { manifest: null, files: new Map() };
   private ready: Promise<void> | null = null;
+  private refreshing: Promise<void> | null = null;
+  private bundledPaths = new Set<string>();
 
   subscribe = (listener: Listener): (() => void) => {
     this.listeners.add(listener);
@@ -80,6 +94,8 @@ class ContentStore {
     if (!this.ready) {
       this.ready = this.loadLocal().then(() => {
         void this.refresh();
+        // Check again whenever the app comes back to the foreground.
+        if (Capacitor.isNativePlatform()) void App.addListener('resume', () => void this.refresh());
       });
     }
     return this.ready;
@@ -95,6 +111,7 @@ class ContentStore {
         if (!files[path] || info.version > files[path].version) files[path] = info;
       }
     }
+    this.bundledPaths = new Set(Object.keys(bundled.files));
     this.manifest = { ...bundled, files };
 
     await Promise.all(
@@ -112,29 +129,52 @@ class ContentStore {
   }
 
   /** Downloads files whose version on the CDN is newer than what we have. Safe to call any time. */
-  async refresh(): Promise<void> {
-    if (!REMOTE_BASE) return;
+  refresh(): Promise<void> {
+    if (!REMOTE_BASE) return Promise.resolve();
+    // One refresh at a time; a call during a refresh shares it.
+    this.refreshing ??= this.doRefresh().finally(() => {
+      this.refreshing = null;
+    });
+    return this.refreshing;
+  }
+
+  private async doRefresh(): Promise<void> {
     try {
       const remote = await fetchJson<Manifest>(`${REMOTE_BASE}/${MANIFEST_PATH}`);
-      let changed = false;
-      for (const [path, info] of Object.entries(remote.files)) {
+      const stale = Object.entries(remote.files).filter(([path, info]) => {
         const have = this.files.get(path);
-        if (have && have.version >= info.version) continue;
+        return !have || have.version < info.version;
+      });
+      let changed = false;
+      await forEachLimit(stale, DOWNLOAD_CONCURRENCY, async ([path, info]) => {
         const data = await fetchJson<unknown>(`${REMOTE_BASE}/${path}?v=${info.version}`);
         const file = { version: info.version, data };
         this.files.set(path, file);
         await writeCache(path, file);
         changed = true;
+      });
+
+      // Forget files the CDN no longer lists (e.g. yesterday's line-up), unless bundled in the app.
+      for (const path of [...this.files.keys()]) {
+        if (remote.files[path] || this.bundledPaths.has(path)) continue;
+        this.files.delete(path);
+        await Preferences.remove({ key: CACHE_PREFIX + path });
+        changed = true;
       }
+
       // Save the manifest last, so a failed download is retried next time.
       await writeCache(MANIFEST_PATH, { version: 0, data: remote });
-      this.manifest = remote;
+      const files = { ...remote.files };
+      for (const path of this.bundledPaths) {
+        const have = this.files.get(path);
+        if (!files[path] && have) files[path] = { version: have.version };
+      }
+      this.manifest = { ...remote, files };
       if (changed) this.emit();
     } catch (err) {
       console.warn('[content] refresh failed, using local copy', err);
     }
   }
-
 }
 
 export const contentStore = new ContentStore();

@@ -3,16 +3,28 @@ import { S3Client } from '@aws-sdk/client-s3';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { z } from 'zod';
 import { getUser, requireEditor, requirePublisher, type StaffUser } from './auth';
-import { deleteItem, keys, listItems, listRange, putItem, type StoredItem } from './db';
+import { deleteItem, getItem, keys, listItems, listRange, putItem, type StoredItem } from './db';
 import { errorResult, HttpError, json, readBody, type ApiEvent, type ApiResult } from './http';
 import { previewPublish, publish } from './publish';
 import {
+  cancelScheduledPush,
+  isScheduledPush,
+  registerDevice,
+  schedulePush,
+  sendPush,
+  type PushMessage,
+  type ScheduledPushEvent,
+} from './push';
+import { sriLankaInstant } from '../../../shared/content';
+import {
   channelSchema,
+  deviceSchema,
   eventSchema,
   isoDate,
   itemId,
   nekathSchema,
   programDaySchema,
+  pushSchema,
   slug,
   specialDaySchema,
   uploadRequestSchema,
@@ -23,7 +35,12 @@ const BUCKET = process.env.CONTENT_BUCKET!;
 const CONTENT_BASE_URL = process.env.CONTENT_BASE_URL!;
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
-type Handler = (ctx: { event: ApiEvent; user: StaffUser; params: string[] }) => Promise<ApiResult>;
+type Handler = (ctx: {
+  event: ApiEvent;
+  user: StaffUser;
+  params: string[];
+  functionArn: string;
+}) => Promise<ApiResult>;
 interface Route {
   method: string;
   pattern: RegExp;
@@ -83,7 +100,40 @@ function collection(
   ];
 }
 
+/** A push in the admin panel's history. */
+interface PushRecord extends PushMessage {
+  status: 'sent' | 'scheduled' | 'cancelled' | 'failed';
+  /** Sri Lanka time "YYYY-MM-DDTHH:mm" for scheduled pushes. */
+  sendAt?: string;
+  sentAt?: string;
+  scheduleName?: string;
+  error?: string;
+}
+
+/** Push history ids sort by creation time. */
+const pushId = () => `_${randomUUID().slice(0, 8)}`;
+
+async function runScheduledPush(event: ScheduledPushEvent): Promise<void> {
+  const id = event.pushId;
+  const record = await getItem<PushRecord>(keys.push, id);
+  if (record && record.data.status !== 'scheduled') return; // cancelled meanwhile
+  try {
+    await sendPush(event.push);
+    if (record) await putItem(keys.push, id, { ...record.data, status: 'sent', sentAt: new Date().toISOString() }, record.updatedBy);
+  } catch (err) {
+    if (record) await putItem(keys.push, id, { ...record.data, status: 'failed', error: String(err) }, record.updatedBy);
+    throw err;
+  }
+}
+
 const routes: Route[] = [
+  // Public: phones register for push without signing in (the only route API Gateway lets through unsigned).
+  {
+    method: 'POST',
+    pattern: /^\/devices$/,
+    handler: async ({ event }) => json(200, await registerDevice(readBody(event, deviceSchema))),
+  },
+
   {
     method: 'GET',
     pattern: /^\/me$/,
@@ -173,6 +223,52 @@ const routes: Route[] = [
     },
   },
 
+  // Push notifications: history, send now or schedule, cancel a scheduled one.
+  {
+    method: 'GET',
+    pattern: /^\/push$/,
+    handler: async ({ user }) => {
+      requireEditor(user);
+      const items = await listItems<PushRecord>(keys.push);
+      return json(200, items.map(present).reverse().slice(0, 100));
+    },
+  },
+  {
+    method: 'POST',
+    pattern: /^\/push$/,
+    handler: async ({ event, user, functionArn }) => {
+      requirePublisher(user);
+      const { sendAt, ...msg } = readBody(event, pushSchema);
+      const id = pushId();
+      if (sendAt) {
+        const [date, time] = sendAt.split('T');
+        if (sriLankaInstant(date, time).getTime() < Date.now() + 60_000) {
+          throw new HttpError(400, 'The send time must be at least a minute from now.');
+        }
+        // The schedule's id is the history id, so the scheduled run can update its record.
+        const record: PushRecord = { ...msg, status: 'scheduled', sendAt };
+        await putItem(keys.push, id, record, user.username);
+        const { scheduleName } = await schedulePush(msg, sendAt, functionArn, id);
+        return json(200, present(await putItem(keys.push, id, { ...record, scheduleName }, user.username)));
+      }
+      await sendPush(msg);
+      const record: PushRecord = { ...msg, status: 'sent', sentAt: new Date().toISOString() };
+      return json(200, present(await putItem(keys.push, id, record, user.username)));
+    },
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/push\/([^/]+)$/,
+    handler: async ({ user, params }) => {
+      requirePublisher(user);
+      const item = await getItem<PushRecord>(keys.push, params[0]);
+      if (!item) throw new HttpError(404, 'Not found');
+      if (item.data.status !== 'scheduled') throw new HttpError(400, 'Only a scheduled push can be cancelled.');
+      if (item.data.scheduleName) await cancelScheduledPush(item.data.scheduleName);
+      return json(200, present(await putItem(keys.push, params[0], { ...item.data, status: 'cancelled' }, user.username)));
+    },
+  },
+
   {
     method: 'GET',
     pattern: /^\/publish$/,
@@ -191,7 +287,16 @@ const routes: Route[] = [
   },
 ];
 
-export async function handler(event: ApiEvent): Promise<ApiResult> {
+export async function handler(
+  event: ApiEvent | ScheduledPushEvent,
+  context?: { invokedFunctionArn: string },
+): Promise<ApiResult> {
+  // EventBridge Scheduler calling back for a scheduled push.
+  if (isScheduledPush(event)) {
+    await runScheduledPush(event);
+    return json(200, { ok: true });
+  }
+  const functionArn = context?.invokedFunctionArn ?? '';
   try {
     const user = getUser(event);
     const method = event.requestContext.http.method;
@@ -199,7 +304,7 @@ export async function handler(event: ApiEvent): Promise<ApiResult> {
     for (const route of routes) {
       if (route.method !== method) continue;
       const match = route.pattern.exec(path);
-      if (match) return await route.handler({ event, user, params: match.slice(1).map(decodeURIComponent) });
+      if (match) return await route.handler({ event, user, functionArn, params: match.slice(1).map(decodeURIComponent) });
     }
     throw new HttpError(404, `No route for ${method} ${path}`);
   } catch (err) {

@@ -4,7 +4,7 @@ A mobile calendar app for Hiru TV / Hiru FM (Sri Lanka). It shows Poya days and 
 
 One React codebase ships to **Android** and **iOS** using [Capacitor](https://capacitorjs.com/). The full roadmap is in [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md).
 
-> **Version 2 is in progress.** Phase 0 (year-free foundation), Phase 1 (app shell and UI) and the Phase 2 code (AWS backend and admin panel) are done; the first AWS deploy is pending. The v1 app (2026 only) is kept for reference in [legacy/HiruCalendarApp](legacy/HiruCalendarApp).
+> **Version 2 is in progress.** Phases 0–2 are done and the backend is live in AWS (Mumbai). Phase 3 (events, programs, notes, reminders, Avurudu, push) is built; push needs Firebase and Apple keys. The v1 app (2026 only) is kept for reference in [legacy/HiruCalendarApp](legacy/HiruCalendarApp).
 
 <p align="center">
   <img src="SS%20HiruCalendarApp/Screenshot_20251218_130603.png" width="260" alt="v1: January 2026">
@@ -179,6 +179,22 @@ Then put the printed `ContentUrl` into `app/.env.local` as `VITE_CONTENT_BASE_UR
 
 Program line-ups can be imported from CSV or Excel on the **Program line-up** page; the page has a template to download. Columns: `channel, date, start, end, title_en, title_si, title_ta, description_en, description_si, description_ta, category`. Dates can be `YYYY-MM-DD` or `DD/MM/YYYY`; times can be `19:30` or `7:30 PM`. Bad rows are listed with their row number and are not imported.
 
+### Push notifications (one-time setup)
+
+The backend for push is in the stack; it needs keys from Google and Apple before it can send.
+
+1. **Android:** create a Firebase project (free) and add an Android app with ID `lk.hirutv.calendar`.
+   - Download `google-services.json` into `app/android/app/` (git-ignored).
+   - In Project settings → Service accounts, create a private key (a JSON file). Keep it out of git.
+2. **iOS:** in the Apple Developer account, create an APNs key (.p8) and note its Key ID and your Team ID. In Xcode, add the **Push Notifications** capability.
+3. Connect them to AWS (from `backend/`):
+   ```bash
+   npm run push-setup -- --fcm path/to/service-account.json
+   npm run push-setup -- --apns path/to/AuthKey_XXXX.p8 --key-id XXXX --team-id YYYY
+   ```
+4. Build the app with `VITE_PUSH_ENABLED=true` and `VITE_API_URL` set in `app/.env.local` (for Xcode debug builds also `VITE_APNS_SANDBOX=true`). Leave push off in builds without the keys: registering without them crashes the app.
+
+Staff send pushes from **Push notifications** in the admin panel, now or at a set Sri Lanka time. Each phone gets the text in its own language.
 The table and the content bucket are kept if the stack is ever deleted, so content is not lost by accident.
 
 ## Releasing to Google Play (Android)

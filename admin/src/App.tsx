@@ -8,6 +8,7 @@ import {
   IconBroadcast,
   IconCalendarEvent,
   IconCloudUpload,
+  IconBell,
   IconLogout,
   IconSparkles,
   IconSun,
@@ -21,6 +22,7 @@ import ChannelsPage from './pages/ChannelsPage';
 import HolidaysPage from './pages/HolidaysPage';
 import NekathPage from './pages/NekathPage';
 import ProgramsPage from './pages/ProgramsPage';
+import PushPage from './pages/PushPage';
 
 
 const NAV = [
@@ -30,6 +32,7 @@ const NAV = [
   { to: '/channels', label: 'Channels', icon: IconAntenna },
   { to: '/holidays', label: 'Holidays & Poya', icon: IconCalendarEvent },
   { to: '/nekath', label: 'Avurudu Nekath', icon: IconSun },
+  { to: '/push', label: 'Push notifications', icon: IconBell },
 ];
 
 function Shell({ signOut }: { signOut: () => void }) {
@@ -102,6 +105,7 @@ function Shell({ signOut }: { signOut: () => void }) {
             <Route path="/channels" element={<ChannelsPage />} />
             <Route path="/holidays" element={<HolidaysPage />} />
             <Route path="/nekath" element={<NekathPage />} />
+            <Route path="/push" element={<PushPage />} />
             <Route path="*" element={<Navigate to="/publish" replace />} />
           </Routes>
         </AppShell.Main>

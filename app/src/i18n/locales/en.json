@@ -29,19 +29,14 @@
     "mercantile": "Merc"
   },
   "day": {
-    "noSpecial": "An ordinary day. Notes and reminders are coming soon.",
+    "noSpecial": "Nothing special on this day.",
     "close": "Close",
     "today": "Today",
     "tomorrow": "Tomorrow",
     "yesterday": "Yesterday",
     "inDays": "In {{n}} days",
-    "daysAgo": "{{n}} days ago"
-  },
-  "comingSoon": {
-    "title": "Coming soon",
-    "programs": "Hiru TV and FM program schedules, with reminders before your favourite shows.",
-    "events": "Hiru concerts, shows and events, with reminders and sharing.",
-    "avurudu": "Avurudu Nekath times with a countdown and reminders."
+    "daysAgo": "{{n}} days ago",
+    "events": "Hiru events"
   },
   "more": {
     "title": "More",
@@ -57,7 +52,20 @@
     "textLarge": "Large",
     "about": "About",
     "version": "Version",
-    "aboutText": "Hiru Calendar by Hiru TV and Hiru FM. Holiday dates follow the Government of Sri Lanka gazette."
+    "aboutText": "Hiru Calendar by Hiru TV and Hiru FM. Holiday dates follow the Government of Sri Lanka gazette.",
+    "avurudu": "Avurudu Nekath times",
+    "reminders": "Reminders",
+    "poyaReminders": "Remind me the evening before Poya days",
+    "holidayReminders": "Remind me the evening before public holidays",
+    "exactAlarms": "Allow exact reminder times",
+    "exactAlarmsHint": "Without this, Android may deliver reminders a few minutes late.",
+    "notifications": "News from Hiru",
+    "topic": {
+      "events": "Concerts and events",
+      "programs": "Programs and shows",
+      "avurudu": "Avurudu and Nekath",
+      "holidays": "Holidays and Poya days"
+    }
   },
   "dates": {
     "months": [
@@ -94,5 +102,74 @@
     ],
     "fullDate": "{{weekday}}, {{day}} {{month}}",
     "monthYear": "{{month}} {{year}}"
+  },
+  "events": {
+    "title": "Events",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "featured": "Featured",
+    "none": "No upcoming events right now. Pull down to check again.",
+    "nonePast": "No past events.",
+    "presentedBy": "Presented by {{name}}",
+    "addToCalendar": "Add to calendar",
+    "share": "Share",
+    "shareFailed": "Couldn't share this event.",
+    "moreInfo": "Tickets & details",
+    "notFound": "This event is no longer available."
+  },
+  "programs": {
+    "title": "Programs",
+    "type": {
+      "tv": "TV",
+      "fm": "Radio"
+    },
+    "onNow": "On now",
+    "next": "Next",
+    "live": "Live",
+    "watchLive": "Watch live",
+    "listenLive": "Listen live",
+    "noLineup": "The line-up for this day isn't published yet.",
+    "noChannels": "Program schedules will appear here soon."
+  },
+  "avurudu": {
+    "title": "Avurudu",
+    "days": "days",
+    "hours": "hours",
+    "minutes": "min",
+    "seconds": "sec",
+    "happyNewYear": "Happy Sinhala and Tamil New Year!",
+    "comingSoon": "The Nekath times for the coming New Year will be published here.",
+    "remindAll": "Remind me for all Nekath times",
+    "remindersAllOn": "Reminders on for all Nekath times",
+    "listTitle": "Nekath times {{year}}"
+  },
+  "reminders": {
+    "remindMe": "Remind me",
+    "on": "Reminder on",
+    "set": "Reminder set",
+    "setAll": "Reminders set",
+    "removed": "Reminder removed",
+    "removedAll": "Reminders removed",
+    "denied": "Notifications are off for Hiru Calendar. Turn them on in your phone's Settings.",
+    "past": "That time has already passed.",
+    "eventAt": "Starts at {{time}}",
+    "eventToday": "Happening today",
+    "programBody": "Starts at {{time}} on {{channel}}",
+    "nekathBody": "At {{time}}, in {{n}} minutes",
+    "poyaTitle": "Tomorrow is {{name}}",
+    "poyaBody": "Poya day",
+    "holidayTitle": "Tomorrow: {{name}}",
+    "holidayBody": "Public holiday",
+    "noteTitle": "Your note for today"
+  },
+  "notes": {
+    "title": "My notes",
+    "add": "Add a note",
+    "placeholder": "Write a note…",
+    "remindAt": "Remind me at",
+    "noReminder": "No reminder",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete"
   }
 }

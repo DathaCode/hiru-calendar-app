@@ -15,6 +15,11 @@ import { NodejsFunction, OutputFormat } from 'aws-cdk-lib/aws-lambda-nodejs';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as s3deploy from 'aws-cdk-lib/aws-s3-deployment';
+import * as sns from 'aws-cdk-lib/aws-sns';
+import { PUSH_TOPICS } from '../../shared/content';
+
+/** SSM parameter holding the SNS platform application ARNs; written by `npm run push-setup`. */
+export const PUSH_CONFIG_PARAM = '/hiru-calendar/push-platforms';
 
 /** Local address of the admin panel's dev server (`npm run dev` in admin/). */
 const ADMIN_DEV_ORIGIN = 'http://localhost:5174';
@@ -153,6 +158,26 @@ export class HiruCalendarStack extends Stack {
       description: 'Can edit and publish content to the app.',
     });
 
+    // ---------- Push notifications ----------
+    // Phones that registered for push. Separate from content so Publish never scans it.
+    const devicesTable = new dynamodb.TableV2(this, 'DevicesTable', {
+      partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING },
+      billing: dynamodb.Billing.onDemand(),
+      timeToLiveAttribute: 'expiresAt',
+      removalPolicy: RemovalPolicy.RETAIN,
+    });
+    // One topic per subject; the language is a message attribute matched by each subscription's filter.
+    const topics = Object.fromEntries(
+      PUSH_TOPICS.map((name) => [
+        name,
+        new sns.Topic(this, `PushTopic-${name}`, { topicName: `hiru-calendar-${name}`, displayName: `Hiru Calendar ${name}` }),
+      ]),
+    );
+    // EventBridge Scheduler calls the API function at the time of a scheduled push.
+    const schedulerRole = new iam.Role(this, 'PushSchedulerRole', {
+      assumedBy: new iam.ServicePrincipal('scheduler.amazonaws.com'),
+    });
+
     // ---------- API ----------
     const apiFunction = new NodejsFunction(this, 'ApiFunction', {
       entry: path.join(import.meta.dirname, '../lambda/api/index.ts'),
@@ -165,6 +190,10 @@ export class HiruCalendarStack extends Stack {
         CONTENT_BUCKET: contentBucket.bucketName,
         CONTENT_DISTRIBUTION_ID: contentDistribution.distributionId,
         CONTENT_BASE_URL: contentUrl,
+        DEVICES_TABLE: devicesTable.tableName,
+        PUSH_TOPIC_ARNS: JSON.stringify(Object.fromEntries(Object.entries(topics).map(([k, t]) => [k, t.topicArn]))),
+        PUSH_CONFIG_PARAM,
+        PUSH_SCHEDULER_ROLE_ARN: schedulerRole.roleArn,
       },
       bundling: {
         format: OutputFormat.ESM,
@@ -190,10 +219,48 @@ export class HiruCalendarStack extends Stack {
       }),
     );
 
+    devicesTable.grantReadWriteData(apiFunction);
+    Object.values(topics).forEach((t) => t.grantPublish(apiFunction));
+    apiFunction.grantInvoke(schedulerRole);
+    apiFunction.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: [
+          'sns:CreatePlatformEndpoint',
+          'sns:GetEndpointAttributes',
+          'sns:SetEndpointAttributes',
+          'sns:DeleteEndpoint',
+          'sns:Subscribe',
+          'sns:Unsubscribe',
+          'sns:SetSubscriptionAttributes',
+        ],
+        resources: [
+          `arn:aws:sns:${this.region}:${this.account}:app/*`,
+          `arn:aws:sns:${this.region}:${this.account}:endpoint/*`,
+          `arn:aws:sns:${this.region}:${this.account}:hiru-calendar-*`,
+        ],
+      }),
+    );
+    apiFunction.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ['ssm:GetParameter'],
+        resources: [`arn:aws:ssm:${this.region}:${this.account}:parameter${PUSH_CONFIG_PARAM}`],
+      }),
+    );
+    apiFunction.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ['scheduler:CreateSchedule', 'scheduler:DeleteSchedule'],
+        resources: [`arn:aws:scheduler:${this.region}:${this.account}:schedule/default/hiru-push-*`],
+      }),
+    );
+    apiFunction.addToRolePolicy(
+      new iam.PolicyStatement({ actions: ['iam:PassRole'], resources: [schedulerRole.roleArn] }),
+    );
+
     const api = new apigw.HttpApi(this, 'AdminApi', {
       apiName: 'hiru-calendar-admin',
       corsPreflight: {
-        allowOrigins: adminOrigins,
+        // Admin panel, plus the mobile app's WebView origins (Android, iOS) for push registration.
+        allowOrigins: [...adminOrigins, 'https://localhost', 'capacitor://localhost'],
         allowHeaders: ['authorization', 'content-type'],
         allowMethods: [apigw.CorsHttpMethod.ANY],
         maxAge: Duration.hours(1),
@@ -213,6 +280,8 @@ export class HiruCalendarStack extends Stack {
     ]) {
       api.addRoutes({ path: '/{proxy+}', methods: [method], integration, authorizer });
     }
+    // Phones register for push without signing in. The more specific path wins over /{proxy+}.
+    api.addRoutes({ path: '/devices', methods: [apigw.HttpMethod.POST], integration });
     const stage = api.defaultStage!.node.defaultChild as apigw.CfnStage;
     stage.defaultRouteSettings = { throttlingBurstLimit: 50, throttlingRateLimit: 20 };
 
@@ -246,5 +315,6 @@ export class HiruCalendarStack extends Stack {
     new CfnOutput(this, 'UserPoolClientId', { value: userPoolClient.userPoolClientId });
     new CfnOutput(this, 'TableName', { value: table.tableName });
     new CfnOutput(this, 'ContentBucketName', { value: contentBucket.bucketName });
+    new CfnOutput(this, 'DevicesTableName', { value: devicesTable.tableName });
   }
 }

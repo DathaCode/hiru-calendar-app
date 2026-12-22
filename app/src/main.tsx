@@ -18,6 +18,7 @@ import '@fontsource/noto-sans-tamil/400.css';
 import '@fontsource/noto-sans-tamil/700.css';
 
 import './theme/variables.css';
+import './theme/common.css';
 import './index.css';
 import './i18n';
 import App from './App';

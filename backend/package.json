@@ -11,7 +11,8 @@
     "deploy": "npm --prefix ../admin run build && cdk deploy --require-approval broadening",
     "seed": "tsx scripts/seed.ts",
     "create-user": "tsx scripts/create-staff-user.ts",
-    "admin-config": "tsx scripts/write-admin-config.ts"
+    "admin-config": "tsx scripts/write-admin-config.ts",
+    "push-setup": "tsx scripts/setup-push.ts"
   },
   "type": "module",
   "dependencies": {
@@ -19,6 +20,9 @@
     "@aws-sdk/client-cognito-identity-provider": "^3.1194.0",
     "@aws-sdk/client-dynamodb": "^3.1194.0",
     "@aws-sdk/client-s3": "^3.1194.0",
+    "@aws-sdk/client-scheduler": "^3.1195.0",
+    "@aws-sdk/client-sns": "^3.1195.0",
+    "@aws-sdk/client-ssm": "^3.1195.0",
     "@aws-sdk/lib-dynamodb": "^3.1194.0",
     "@aws-sdk/s3-presigned-post": "^3.1194.0",
     "@aws-sdk/s3-request-presigner": "^3.1194.0",

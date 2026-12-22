@@ -122,6 +122,8 @@ export interface NekathItem {
   /** Auspicious colour, e.g. "White". */
   colour?: LocalizedText;
   order: number;
+  /** The main moment (dawn of the New Year); the app's countdown counts down to it. */
+  highlight?: boolean;
 }
 
 export interface NekathYear {
@@ -138,6 +140,22 @@ export const contentPaths = {
   programs: (channel: string, date: string) => `programs/${channel}/${date}.json`,
   nekath: (year: number) => `nekath/${year}.json`,
 };
+
+// ---------- push notifications ----------
+
+/** Push topics a phone can subscribe to. */
+export const PUSH_TOPICS = ['events', 'programs', 'avurudu', 'holidays'] as const;
+export type PushTopic = (typeof PUSH_TOPICS)[number];
+
+/** Sri Lanka is UTC+05:30 all year (no daylight saving). */
+export const SRI_LANKA_OFFSET_MINUTES = 330;
+
+/** "YYYY-MM-DD" + "HH:mm" in Sri Lanka time → the real instant. */
+export function sriLankaInstant(date: string, time = '00:00'): Date {
+  const [y, m, d] = date.split('-').map(Number);
+  const [hh, mm] = time.split(':').map(Number);
+  return new Date(Date.UTC(y, m - 1, d, hh, mm) - SRI_LANKA_OFFSET_MINUTES * 60_000);
+}
 
 export function localize(text: LocalizedText, lang: Language): string {
   return text[lang] || text.en;

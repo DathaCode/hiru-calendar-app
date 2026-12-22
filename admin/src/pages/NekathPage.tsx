@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import {
   ActionIcon,
+  Badge,
   Button,
+  Checkbox,
   Group,
   Loader,
   Modal,
@@ -68,7 +70,10 @@ export default function NekathPage() {
                   <Text size="sm">{n.at.slice(11)}</Text>
                 </Table.Td>
                 <Table.Td>
-                  <Text size="sm" fw={500}>{n.title.en}</Text>
+                  <Text size="sm" fw={500}>
+                    {n.title.en}{' '}
+                    {n.highlight && <Badge size="xs" color="orange">Countdown</Badge>}
+                  </Text>
                   <Text size="xs" c="dimmed">{[n.title.si, n.title.ta].filter(Boolean).join(' · ') || '—'}</Text>
                 </Table.Td>
                 <Table.Td>
@@ -126,6 +131,7 @@ function NekathModal({
       direction: textForForm(item?.direction),
       colour: textForForm(item?.colour),
       order: item?.order ?? nextOrder,
+      highlight: item?.highlight ?? false,
     },
     validate: {
       date: (v) => (!v ? 'Date is required' : !v.startsWith(year) ? `Must be in ${year}` : null),
@@ -153,6 +159,11 @@ function NekathModal({
           <LocalizedFields form={form} path="description" label="Description" multiline />
           <LocalizedFields form={form} path="direction" label="Direction to face" />
           <LocalizedFields form={form} path="colour" label="Auspicious colour" />
+          <Checkbox
+            label="Countdown to this time"
+            description="The app's Avurudu screen counts down to it (normally the dawn of the New Year). Tick one per year."
+            {...form.getInputProps('highlight', { type: 'checkbox' })}
+          />
           <Group justify="flex-end">
             <Button variant="default" onClick={onClose}>Cancel</Button>
             <Button type="submit" loading={saving}>Save</Button>

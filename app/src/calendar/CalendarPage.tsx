@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   IonButton,
@@ -13,10 +14,12 @@ import {
   IonToolbar,
 } from '@ionic/react';
 import { caretDown, chevronBack, chevronForward, downloadOutline } from 'ionicons/icons';
-import { useAvailableYears, useSpecialDays } from '../content/hooks';
+import { useAvailableYears, useEvents, useSpecialDays } from '../content/hooks';
 import { localize } from '../content/types';
 import { mondayIndex, useDateNames } from '../i18n/dates';
+import { useNotesByDate } from '../notes/notes';
 import { useLanguage } from '../settings/context';
+import { addDays } from '../time';
 import { todayIso } from './grid';
 import MonthGrid from './MonthGrid';
 import DaySheet from './DaySheet';
@@ -54,6 +57,30 @@ export default function CalendarPage() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfError, setPdfError] = useState(false);
+
+  // A notification can open a day: /calendar?date=2027-04-13
+  const location = useLocation();
+  const [handledSearch, setHandledSearch] = useState('');
+  if (location.search !== handledSearch) {
+    setHandledSearch(location.search);
+    const date = new URLSearchParams(location.search).get('date');
+    if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      setSelected({ year: Number(date.slice(0, 4)), month: Number(date.slice(5, 7)) - 1 });
+      setOpenDay(date);
+    }
+  }
+
+  const notesByDate = useNotesByDate();
+  const noteDays = useMemo(() => new Set(notesByDate.keys()), [notesByDate]);
+  const events = useEvents();
+  const eventDays = useMemo(() => {
+    const days = new Set<string>();
+    for (const ev of events) {
+      // Multi-day events mark every day, up to a month.
+      for (let d = ev.date, i = 0; d <= (ev.endDate ?? ev.date) && i < 31; d = addDays(d, 1), i++) days.add(d);
+    }
+    return days;
+  }, [events]);
 
   // Keep the view inside the years that have data.
   const current = clampToYears(selected, years);
@@ -178,6 +205,8 @@ export default function CalendarPage() {
                   year={current.year}
                   month={current.month}
                   specialDays={specialDays}
+                  noteDays={noteDays}
+                  eventDays={eventDays}
                   today={today}
                   lang={lang}
                   direction={direction}

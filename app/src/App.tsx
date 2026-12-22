@@ -20,7 +20,12 @@ import {
   tvOutline,
 } from 'ionicons/icons';
 import CalendarPage from './calendar/CalendarPage';
-import ComingSoonPage from './components/ComingSoonPage';
+import AvuruduPage from './avurudu/AvuruduPage';
+import EventDetailPage from './events/EventDetailPage';
+import EventsPage from './events/EventsPage';
+import ProgramsPage from './programs/ProgramsPage';
+import PushSync from './push/PushSync';
+import ReminderSync from './reminders/ReminderSync';
 import MorePage from './pages/MorePage';
 import LanguagePicker from './settings/LanguagePicker';
 import { SettingsProvider } from './settings/settings';
@@ -32,42 +37,19 @@ setupIonicReact();
 function Tabs() {
   const { t } = useTranslation();
   const [showAvurudu] = useState(() => isAvuruduSeason(new Date()));
+  // (Avurudu is also reachable from More all year.)
 
   return (
     <IonReactRouter>
+      <ReminderSync />
+      <PushSync />
       <IonTabs>
         <IonRouterOutlet>
           <Route path="/calendar" element={<CalendarPage />} />
-          <Route
-            path="/programs"
-            element={
-              <ComingSoonPage
-                title={t('tabs.programs')}
-                icon={tvOutline}
-                description={t('comingSoon.programs')}
-              />
-            }
-          />
-          <Route
-            path="/events"
-            element={
-              <ComingSoonPage
-                title={t('tabs.events')}
-                icon={sparklesOutline}
-                description={t('comingSoon.events')}
-              />
-            }
-          />
-          <Route
-            path="/avurudu"
-            element={
-              <ComingSoonPage
-                title={t('tabs.avurudu')}
-                icon={sunnyOutline}
-                description={t('comingSoon.avurudu')}
-              />
-            }
-          />
+          <Route path="/programs" element={<ProgramsPage />} />
+          <Route path="/events" element={<EventsPage />} />
+          <Route path="/events/:id" element={<EventDetailPage />} />
+          <Route path="/avurudu" element={<AvuruduPage />} />
           <Route path="/more" element={<MorePage />} />
           <Route path="*" element={<Navigate to="/calendar" replace />} />
         </IonRouterOutlet>

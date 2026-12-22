@@ -517,3 +517,111 @@
   background: var(--ion-color-primary);
   color: #fff;
 }
+
+/* ---------- Note and event dots on the grid ---------- */
+
+.day-dots {
+  display: flex;
+  gap: 3px;
+  margin-top: auto;
+}
+.day-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.dot-event {
+  background: var(--hiru-red);
+}
+.dot-note {
+  background: #2f80ed;
+}
+
+/* ---------- Day sheet: events and notes ---------- */
+
+.day-section-title {
+  margin: 18px 0 8px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ion-color-medium);
+}
+.day-event {
+  display: flex;
+  width: 100%;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(220, 53, 69, 0.08);
+  color: var(--ion-text-color);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.day-event ion-icon {
+  color: var(--hiru-red);
+  font-size: 20px;
+}
+.day-event small {
+  display: block;
+  color: var(--ion-color-medium);
+}
+.day-note {
+  display: flex;
+  width: 100%;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(47, 128, 237, 0.08);
+  color: var(--ion-text-color);
+  font: inherit;
+  text-align: start;
+  white-space: pre-line;
+  cursor: pointer;
+}
+.day-note ion-icon {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: #2f80ed;
+}
+.day-note small {
+  display: block;
+  margin-top: 4px;
+  color: var(--ion-color-medium);
+}
+.note-editor {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(47, 128, 237, 0.06);
+}
+.note-editor ion-textarea {
+  --padding-start: 0;
+}
+.note-editor-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.note-editor-row input[type='time'] {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  background: var(--card-bg);
+  color: var(--ion-text-color);
+  font: inherit;
+}
+.note-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 6px;
+}
