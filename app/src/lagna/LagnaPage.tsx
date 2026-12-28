@@ -17,6 +17,7 @@ import { useDateNames } from '../i18n/dates';
 import { shareText } from '../lib/external';
 import { useLanguage, useSettings } from '../settings/context';
 import { addDays, sriLankaNow } from '../time';
+import { lagnaArtUrl } from '../../../shared/lagnaArt';
 import { elementOf, LAGNA_SIGN } from './signs';
 import './lagna.css';
 
@@ -95,7 +96,7 @@ export default function LagnaPage() {
           {mine ? (
             <section className={`lagna-mine el-${elementOf(mine)}`}>
               <div className="lagna-mine-top">
-                <span className="lagna-glyph big">{LAGNA_SIGN[mine]}</span>
+                <img className="lagna-art big" src={lagnaArtUrl(mine)} alt="" />
                 <div className="grow">
                   <small>{t('lagna.myLagna')}</small>
                   <h2>{fullName(mine)}</h2>
@@ -138,7 +139,7 @@ export default function LagnaPage() {
                   disabled={!r}
                 >
                   {l === mine && <IonIcon className="lagna-mine-star" icon={star} />}
-                  <span className="lagna-glyph">{LAGNA_SIGN[l]}</span>
+                  <img className="lagna-art" src={lagnaArtUrl(l)} alt="" />
                   <span className="lagna-tile-name">{nameOf(l)}</span>
                   {r && <span className={`tone-dot tone-${r.tone}`} aria-label={t(`lagna.tone.${r.tone}`)} />}
                 </button>
@@ -159,7 +160,7 @@ export default function LagnaPage() {
           {open && openReading && (
             <div className={`lagna-sheet-body el-${elementOf(open)}`}>
               <div className="lagna-mine-top">
-                <span className="lagna-glyph big">{LAGNA_SIGN[open]}</span>
+                <img className="lagna-art big" src={lagnaArtUrl(open)} alt="" />
                 <div className="grow">
                   <small>{dayLabel(offset)}</small>
                   <h2>{fullName(open)}</h2>
@@ -195,7 +196,7 @@ export default function LagnaPage() {
             <div className="lagna-grid">
               {LAGNAS.map((l) => (
                 <button key={l} className={`lagna-tile el-${elementOf(l)}${l === mine ? ' mine' : ''}`} onClick={() => chooseMine(l)}>
-                  <span className="lagna-glyph">{LAGNA_SIGN[l]}</span>
+                  <img className="lagna-art" src={lagnaArtUrl(l)} alt="" />
                   <span className="lagna-tile-name">{nameOf(l)}</span>
                 </button>
               ))}

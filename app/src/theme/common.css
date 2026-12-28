@@ -87,17 +87,20 @@ button.link {
 
 /* ---------- Modern look shared by every screen ---------- */
 
-/* Floating tab bar: a rounded, blurred pill above the screen edge, with the active tab highlighted. */
+/* Bottom tab bar: docked full width, with a highlight pill behind the active tab's icon. */
 ion-tab-bar {
-  --background: color-mix(in srgb, var(--card-bg) 88%, transparent);
+  --background: var(--card-bg);
   --border: 0;
-  margin: 0 12px calc(var(--ion-safe-area-bottom, 0px) + 10px);
-  padding: 6px 4px;
-  height: auto;
-  border-radius: 24px;
-  box-shadow: 0 10px 30px rgba(60, 40, 10, 0.18);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  height: 64px;
+  padding: 4px 2px var(--ion-safe-area-bottom, 0px);
+  border-top: 1px solid rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.08);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -6px 20px rgba(60, 40, 10, 0.08);
+}
+:root.ion-palette-dark ion-tab-bar {
+  --background: #1d1b19;
+  border-top-color: rgba(255, 255, 255, 0.08);
+  box-shadow: none;
 }
 ion-tab-bar.tab-bar-hidden {
   display: none;
@@ -105,24 +108,37 @@ ion-tab-bar.tab-bar-hidden {
 ion-tab-button {
   --color: var(--ion-color-medium);
   --color-selected: var(--ion-color-primary);
-  --padding-top: 6px;
+  --padding-top: 4px;
   --padding-bottom: 6px;
-  border-radius: 18px;
+  --padding-start: 2px;
+  --padding-end: 2px;
+  min-width: 0;
   font-weight: 600;
-  transition: background 0.2s ease;
-}
-ion-tab-button.tab-selected {
-  background: rgba(var(--ion-color-primary-rgb), 0.14);
 }
 ion-tab-button ion-icon {
   font-size: 22px;
-  transition: transform 0.2s ease;
+  width: 54px;
+  height: 30px;
+  padding: 4px 0;
+  box-sizing: border-box;
+  border-radius: 999px;
+  transition: background 0.2s ease;
 }
 ion-tab-button.tab-selected ion-icon {
-  transform: translateY(-1px) scale(1.08);
+  background: rgba(var(--ion-color-primary-rgb), 0.18);
 }
 ion-tab-button ion-label {
-  font-size: 0.68rem;
+  max-width: 100%;
+  margin-top: 3px;
+  font-size: 0.7rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Sinhala and Tamil words are wider: smaller labels so all tabs fit. */
+:root[lang='si'] ion-tab-button ion-label,
+:root[lang='ta'] ion-tab-button ion-label {
+  font-size: 0.64rem;
 }
 
 /* Big bold screen titles. */
@@ -145,7 +161,7 @@ ion-header.ion-no-border ion-toolbar:first-of-type {
   border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-/* Room at the bottom of every screen so content isn't hidden behind the floating tab bar. */
+/* A little room after the last item on every screen, so it doesn't sit against the tab bar. */
 ion-content::part(scroll) {
-  padding-bottom: 12px;
+  padding-bottom: 16px;
 }

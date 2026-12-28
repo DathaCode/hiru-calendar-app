@@ -5,7 +5,7 @@ import { chevronForward, moonOutline, sparklesOutline } from 'ionicons/icons';
 import { useEvents, useLagnaDay, useLagnaDates, useSpecialDays } from '../content/hooks';
 import { localize, localizeAny, type SpecialDay } from '../content/types';
 import { mondayIndex, useDateNames } from '../i18n/dates';
-import { LAGNA_SIGN } from '../lagna/signs';
+import { lagnaArtUrl } from '../../../shared/lagnaArt';
 import { useLanguage, useSettings } from '../settings/context';
 import { sriLankaNow } from '../time';
 
@@ -72,7 +72,7 @@ export default function TodayHero({ today, onOpenDay }: { today: string; onOpenD
 
       <div className="today-hero-links">
         <button type="button" onClick={() => router.push('/lagna', 'none')}>
-          <span className="today-hero-icon">{mine ? LAGNA_SIGN[mine] : <IonIcon icon={moonOutline} />}</span>
+          <span className="today-hero-icon">{mine ? <img src={lagnaArtUrl(mine)} alt="" /> : <IonIcon icon={moonOutline} />}</span>
           <span className="grow">
             {myReading ? (
               <>

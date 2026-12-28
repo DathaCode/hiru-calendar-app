@@ -21,6 +21,7 @@ import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
 import { IconDeviceFloppy, IconLanguage } from '@tabler/icons-react';
 import { api, errorMessage } from '../api';
+import { lagnaArtUrl } from '../../../shared/lagnaArt';
 import { LAGNAS, type AnyText, type Lagna, type LagnaReading, type LagnaTone } from '../types';
 
 /** Lagna names and zodiac signs, as Hiru staff know them. */
@@ -225,7 +226,7 @@ export default function LagnaPage() {
                 <Stack gap="xs">
                   <Group justify="space-between">
                     <Group gap="xs">
-                      <Text fz={26} lh={1}>{info.sign}</Text>
+                      <img src={lagnaArtUrl(l)} alt={info.sign} width={52} height={52} style={{ borderRadius: '50%', boxShadow: '0 2px 8px rgba(122,60,20,.3)' }} />
                       <div>
                         <Text fw={700} lang="si">{info.si} ලග්නය</Text>
                         <Text size="xs" c="dimmed">{info.en}</Text>

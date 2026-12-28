@@ -263,7 +263,7 @@
   border-color: var(--el);
 }
 .lagna-tile.empty {
-  opacity: 0.45;
+  opacity: 0.7;
 }
 .lagna-tile-name {
   font-size: 0.85rem;
@@ -305,4 +305,18 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 18px;
+}
+
+/* Gold medallion illustrations (shared/lagnaArt.ts) */
+.lagna-art {
+  display: block;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(122, 60, 20, 0.28);
+}
+.lagna-art.big {
+  width: 76px;
+  height: 76px;
+  flex: 0 0 auto;
 }

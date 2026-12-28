@@ -207,19 +207,22 @@ Tick items as they are done. Each phase ends with a working build on a real Andr
 - [x] Modern look: Today card on the calendar, floating tab bar, bolder titles and cards
 - [x] Widgets redesigned: Hiru gradients, frosted panels, Hiru sun; Today widget shows "my lagna"
 - [x] PDF download: progress per month, lighter render, saved to Documents if sharing fails
-- [ ] Deploy the backend and admin panel changes (Lambda code and admin site only)
+- [x] Deploy the backend and admin panel changes (deployed 2026-12-28)
 - [ ] Hiru: decide who writes the daily Lagna predictions (original text, not copied from other sites)
 - [ ] iOS widget redesign to match Android (on the Mac)
 
 ### Phase 5: QA & release (1–2 weeks)
 - [ ] Live updates: `@capgo/capacitor-updater` with bundles on our CloudFront, plus a rollback test
-- [ ] Sentry crash reporting
-- [ ] Test matrix: Android 7 to latest, small and large phones, iPhone and iPad, all three languages, offline
-- [ ] Privacy policy page; Play Data safety form; App Store privacy labels
-- [ ] Store listings: screenshots and descriptions in English, Sinhala and Tamil
-- [ ] Android: signed AAB → internal testing → production
+- [ ] Sentry crash reporting (needs a Sentry account from Hiru; then add it to the Data safety answers)
+- [x] Test matrix and QA checklist: `docs/RELEASE.md` (Android 8+, iOS 16+, three languages, light/dark, offline)
+- [ ] Run the QA checklist on real devices
+- [x] Privacy policy page: `admin/public/privacy.html` (needs Hiru's contact email); Data safety and App Privacy answers in `docs/STORE_LISTING.md`
+- [x] Store listing text in English, Sinhala and Tamil: `docs/STORE_LISTING.md` (Hiru to review)
+- [ ] Store screenshots and Play feature graphic
+- [x] Release build checked: `gradlew bundleRelease` builds (R8 shrinking on); signing via `keystore.properties`
+- [ ] Android: create the upload key, signed AAB → internal testing → production
 - [ ] iOS: archive → TestFlight → App Store review
-- [ ] Release guide for staff (how to publish content and send pushes)
+- [x] Release guide for staff: `docs/STAFF_GUIDE.md`
 
 ## Risks
 
