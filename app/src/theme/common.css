@@ -108,8 +108,8 @@ ion-tab-bar.tab-bar-hidden {
 ion-tab-button {
   --color: var(--ion-color-medium);
   --color-selected: var(--ion-color-primary);
-  --padding-top: 4px;
-  --padding-bottom: 6px;
+  --padding-top: 2px;
+  --padding-bottom: 2px;
   --padding-start: 2px;
   --padding-end: 2px;
   min-width: 0;
@@ -119,8 +119,10 @@ ion-tab-button ion-icon {
   font-size: 22px;
   width: 54px;
   height: 30px;
+  margin: 0;
   padding: 4px 0;
   box-sizing: border-box;
+  flex-shrink: 0;
   border-radius: 999px;
   transition: background 0.2s ease;
 }
@@ -129,7 +131,10 @@ ion-tab-button.tab-selected ion-icon {
 }
 ion-tab-button ion-label {
   max-width: 100%;
-  margin-top: 3px;
+  margin: 4px 0 0;
+  flex-shrink: 0;
+  /* Room for Sinhala and Tamil vowel signs above and below the line. */
+  line-height: 1.5;
   font-size: 0.7rem;
   white-space: nowrap;
   overflow: hidden;
