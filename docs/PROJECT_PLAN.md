@@ -85,14 +85,16 @@ All user-facing text has `en`, `si` and `ta` fields.
   ```
 - **Special day** (per year): date, type (`poya`, `holiday`, `bank`, `merc`), name.
 - **Nekath** (per year): order, date-time, title, description, direction, colour.
+- **Lagna day** (`lagna/<date>.json`): for each of the 12 lagnas a tone (favourable / challenging / risky), the prediction, lucky colour and lucky number. Written mainly in Sinhala, so no language is required. Published from 3 days back to 7 days ahead.
 
 ## App screens
 
-Bottom tabs: **Calendar · Programs · Events · Avurudu** (shown in season) **· More**
+Bottom tabs: **Calendar · Programs · Events · Lagna · Avurudu** (shown in season) **· More**. Swipe left or right to move between tabs (on the month grid, a swipe changes the month).
 
 - **Calendar**: swipe between months, Today button, colour-coded days, day sheet with holidays, events, notes and reminders, year PDF download.
 - **Programs**: channel picker (TV / FM), Now & Next, day schedule, Remind me, Listen / Watch live link.
 - **Events**: upcoming list and featured banner, event page, Remind me, share, add to phone calendar.
+- **Lagna** (අද දවසේ ලග්න පලාපල): today's predictions for all 12 lagnas, updated daily from the admin panel; "my lagna" pinned at the top, yesterday / tomorrow when published, share.
 - **Avurudu**: countdown to the next Nekath, full list, "Remind me for all".
 - **More**: notes, reminders, language, notification topics, dark mode, text size, about, privacy policy.
 
@@ -100,7 +102,7 @@ Smart reminders (all optional, local notifications): evening before Poya and hol
 
 ## Widgets (native)
 
-- **Today**: date, Poya / holiday, next saved program or event.
+- **Today**: date, Poya / holiday, next event, and the user's lagna for today.
 - **Month**: mini calendar with special days.
 - **Avurudu countdown** (in season).
 
@@ -193,11 +195,21 @@ Tick items as they are done. Each phase ends with a working build on a real Andr
 ### Phase 4: Widgets (2 weeks)
 - [x] Capacitor bridge to write a widget data snapshot (SharedPreferences / App Group); see `docs/WIDGETS.md`
 - [x] Android widgets: Today, Month, Avurudu countdown (Java + RemoteViews instead of Glance: no Kotlin/Compose build setup in a Java project)
-- [ ] First Android build in Android Studio (code not yet compiled: no JDK on the dev laptop)
+- [x] First Android build in Android Studio (Java 21 toolchain; tested on a real Android phone)
 - [x] iOS widgets in SwiftUI / WidgetKit: same three (source in `app/ios/HiruWidgets`)
 - [ ] On the Mac: add the Widget Extension target and App Group in Xcode (steps in `docs/WIDGETS.md`)
 - [x] Widgets refresh at midnight and when content changes
 - [ ] Milestone: widgets working on a real Android phone and iPhone
+
+### Phase 4b: Feedback from the first phone test
+- [x] Daily Lagna predictions: Lagna tab, admin page, publishing (`lagna/<date>.json`)
+- [x] Swipe between tabs
+- [x] Modern look: Today card on the calendar, floating tab bar, bolder titles and cards
+- [x] Widgets redesigned: Hiru gradients, frosted panels, Hiru sun; Today widget shows "my lagna"
+- [x] PDF download: progress per month, lighter render, saved to Documents if sharing fails
+- [ ] Deploy the backend and admin panel changes (Lambda code and admin site only)
+- [ ] Hiru: decide who writes the daily Lagna predictions (original text, not copied from other sites)
+- [ ] iOS widget redesign to match Android (on the Mac)
 
 ### Phase 5: QA & release (1–2 weeks)
 - [ ] Live updates: `@capgo/capacitor-updater` with bundles on our CloudFront, plus a rollback test

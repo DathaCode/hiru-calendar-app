@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="300"
+        android:startColor="@color/widget_fest_start"
+        android:centerColor="@color/widget_fest_center"
+        android:endColor="@color/widget_fest_end"
+        android:type="linear" />
+    <corners android:radius="24dp" />
+</shape>

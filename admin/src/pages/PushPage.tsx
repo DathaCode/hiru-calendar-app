@@ -37,6 +37,7 @@ const SCREENS = [
   { value: '/events', label: 'Events list' },
   { value: '/programs', label: 'Program line-up' },
   { value: '/avurudu', label: 'Avurudu' },
+  { value: '/lagna', label: 'Lagna predictions' },
 ];
 
 interface PushRecord extends Audit {

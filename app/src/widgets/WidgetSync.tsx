@@ -3,8 +3,8 @@ import { useIonRouter } from '@ionic/react';
 import { App } from '@capacitor/app';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import i18n from '../i18n';
-import { useContent, useEvents, useNekathYears } from '../content/hooks';
-import { contentPaths, type HolidayYear } from '../content/types';
+import { useContent, useEvents, useLagnaDates, useNekathYears } from '../content/hooks';
+import { contentPaths, type HolidayYear, type LagnaDay } from '../content/types';
 import { makeDateNames } from '../i18n/dates';
 import { useSettings } from '../settings/context';
 import { sriLankaNow } from '../time';
@@ -17,7 +17,7 @@ interface WidgetBridge {
 const WidgetBridge = registerPlugin<WidgetBridge>('WidgetBridge');
 
 /** Links from widgets: hirucalendar://open/<screen>. Only these screens can be opened. */
-const WIDGET_ROUTE = /^\/(calendar|events|programs|avurudu)$/;
+const WIDGET_ROUTE = /^\/(calendar|events|programs|lagna|avurudu)$/;
 /** The launch URL is read once per app start (this effect re-runs on every navigation). */
 let launchUrlHandled = false;
 
@@ -32,6 +32,15 @@ export default function WidgetSync() {
   const { files } = useContent();
   const events = useEvents();
   const nekathYears = useNekathYears();
+  const lagnaDates = useLagnaDates();
+  const lagnaDays = useMemo(
+    () =>
+      lagnaDates
+        .map((d) => files.get(contentPaths.lagna(d))?.data as LagnaDay | undefined)
+        .filter((d): d is LagnaDay => !!d),
+    [files, lagnaDates],
+  );
+  const myLagna = settings.myLagna;
 
   const specialDays = useMemo(() => {
     const year = Number(sriLankaNow().date.slice(0, 4));
@@ -54,13 +63,15 @@ export default function WidgetSync() {
         events,
         nekathYears,
         fullDate: makeDateNames(t).fullDate,
+        myLagna,
+        lagnaDays,
       });
       void WidgetBridge.update({ snapshot: JSON.stringify(snapshot) }).catch((err) =>
         console.warn('[widgets]', err),
       );
     }, 1000); // content often arrives in several steps at start-up
     return () => clearTimeout(id);
-  }, [lang, specialDays, events, nekathYears]);
+  }, [lang, specialDays, events, nekathYears, myLagna, lagnaDays]);
 
   useEffect(() => {
     const open = (url?: string) => {

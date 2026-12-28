@@ -63,7 +63,7 @@ export default function MonthGrid({
   }, []);
 
   return (
-    <div className="cal-card" ref={ref}>
+    <div className="cal-card" ref={ref} data-no-tab-swipe>
       <div className="cal-weekdays" aria-hidden="true">
         {names.weekdaysShort.map((w, i) => (
           <div key={i} className={i >= 5 ? 'weekend' : undefined}>

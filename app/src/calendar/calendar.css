@@ -625,3 +625,129 @@
   gap: 4px;
   margin-top: 6px;
 }
+
+/* ---------- Today card ---------- */
+
+.today-hero {
+  position: relative;
+  overflow: hidden;
+  margin: 4px 0 10px;
+  padding: 18px;
+  border-radius: 24px;
+  color: #fff;
+  background:
+    radial-gradient(110% 90% at 100% 0%, rgba(254, 230, 4, 0.55), transparent 55%),
+    linear-gradient(135deg, #e0761f 0%, #d78f26 45%, #b5651d 100%);
+  box-shadow: 0 14px 30px rgba(181, 101, 29, 0.35);
+}
+:root.ion-palette-dark .today-hero {
+  background:
+    radial-gradient(110% 90% at 100% 0%, rgba(254, 230, 4, 0.25), transparent 55%),
+    linear-gradient(135deg, #6b3a12 0%, #8a5419 50%, #4a2a10 100%);
+  box-shadow: none;
+}
+/* The Hiru sun, as a soft ring in the corner. */
+.today-hero-glow {
+  position: absolute;
+  top: -60px;
+  right: -50px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  border: 18px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 0 26px rgba(255, 255, 255, 0.06);
+}
+.today-hero button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.today-hero-main {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.today-hero-day {
+  font-size: 3.4rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.today-hero-text strong {
+  display: block;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+.today-hero-text small {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+.today-hero-special {
+  position: relative;
+  display: block;
+  margin-top: 14px;
+}
+.today-hero-special small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.85;
+}
+.today-hero-special span {
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+.today-hero-links {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.today-hero-links button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(6px);
+}
+.today-hero-links button:active {
+  background: rgba(255, 255, 255, 0.26);
+}
+.today-hero-links .grow {
+  flex: 1;
+  min-width: 0;
+}
+.today-hero-links small {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+.today-hero-links .clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.today-hero-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 1.1rem;
+  font-family: 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Noto Sans Symbols', sans-serif;
+}

@@ -49,12 +49,32 @@ final class WidgetData {
         }
     }
 
+    static final class LagnaEntry {
+        final LocalDate date;
+        final String sign;
+        final String name;
+        /** good, mixed or caution */
+        final String tone;
+        final String toneLabel;
+        final String text;
+
+        LagnaEntry(LocalDate date, String sign, String name, String tone, String toneLabel, String text) {
+            this.date = date;
+            this.sign = sign;
+            this.name = name;
+            this.tone = tone;
+            this.toneLabel = toneLabel;
+            this.text = text;
+        }
+    }
+
     final String[] months = new String[12];
     /** Monday first. */
     final String[] weekdays = new String[7];
     final String[] weekdaysLong = new String[7];
     final List<Special> special = new ArrayList<>();
     final List<Event> events = new ArrayList<>();
+    final List<LagnaEntry> lagna = new ArrayList<>();
     final String avuruduTitle;
     final String avuruduWhen;
     /** Epoch millis of the countdown target; 0 when there is none. */
@@ -106,6 +126,15 @@ final class WidgetData {
             avuruduAt = 0;
         }
         avuruduDone = json.optBoolean("avuruduDone");
+
+        JSONArray l = json.optJSONArray("lagna");
+        if (l != null) {
+            for (int i = 0; i < l.length(); i++) {
+                JSONObject o = l.getJSONObject(i);
+                lagna.add(new LagnaEntry(LocalDate.parse(o.getString("d")), o.optString("sign"), o.optString("name"),
+                        o.optString("tone"), o.optString("toneLabel"), o.optString("text")));
+            }
+        }
     }
 
     /** Date-only data used before the app has written a snapshot. */
@@ -148,6 +177,12 @@ final class WidgetData {
 
     Special nextAfter(LocalDate d) {
         for (Special s : special) if (s.date.isAfter(d)) return s;
+        return null;
+    }
+
+    /** The user's lagna reading for a day, or null. */
+    LagnaEntry lagnaOn(LocalDate d) {
+        for (LagnaEntry e : lagna) if (e.date.equals(d)) return e;
         return null;
     }
 

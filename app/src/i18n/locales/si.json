@@ -5,7 +5,8 @@
     "programs": "වැඩසටහන්",
     "events": "උත්සව",
     "avurudu": "අවුරුදු",
-    "more": "තවත්"
+    "more": "තවත්",
+    "lagna": "ලග්න"
   },
   "calendar": {
     "previousMonth": "පෙර මාසය",
@@ -17,7 +18,8 @@
     "jumpTo": "මාසයට යන්න",
     "downloadPdf": "{{year}} දින දර්ශනය බාගන්න (PDF)",
     "pdfPreparing": "{{year}} දින දර්ශනය සකසමින්…",
-    "pdfFailed": "PDF සෑදීමට නොහැකි විය. නැවත උත්සාහ කරන්න."
+    "pdfFailed": "PDF සෑදීමට නොහැකි විය. නැවත උත්සාහ කරන්න.",
+    "pdfSaved": "Hiru_Calendar_{{year}}.pdf Documents තුළ සුරැකිණි"
   },
   "legend": {
     "poya": "පෝය",
@@ -174,6 +176,44 @@
   },
   "widgets": {
     "noSpecial": "විශේෂ දිනයක් නැත",
-    "avuruduSoon": "නැකැත් වේලාවන් ඉක්මනින්"
+    "avuruduSoon": "නැකැත් වේලාවන් ඉක්මනින්",
+    "myLagna": "මගේ ලග්නය"
+  },
+  "lagna": {
+    "title": "අද දවසේ ලග්න පලාපල",
+    "nameSuffix": " ලග්නය",
+    "empty": "අද පලාපල ඉක්මනින් මෙහි දිස්වේ. නැවත බැලීමට පහළට අදින්න.",
+    "today": "අද",
+    "yesterday": "ඊයේ",
+    "tomorrow": "හෙට",
+    "tone": {
+      "good": "හිතකර",
+      "mixed": "අභියෝගාත්මක",
+      "caution": "අවදානම් සහගත"
+    },
+    "luckyColour": "සුබ වර්ණය",
+    "luckyNumber": "සුබ අංකය",
+    "myLagna": "මගේ ලග්නය",
+    "setMine": "මගේ ලග්නය ලෙස තබන්න",
+    "change": "වෙනස් කරන්න",
+    "pick": "ඔබේ ලග්නය තෝරන්න, එය සෑම දිනකම මුලින්ම පෙන්වයි.",
+    "notWritten": "අද මෙම ලග්නයට පලාපල නැත.",
+    "share": "බෙදාගන්න",
+    "disclaimer": "පලාපල සාමාන්‍ය මඟපෙන්වීමක් පමණි.",
+    "all": "සියලු ලග්න",
+    "names": {
+      "mesha": "මේෂ",
+      "vrushabha": "වෘෂභ",
+      "mithuna": "මිථුන",
+      "kataka": "කටක",
+      "sinha": "සිංහ",
+      "kanya": "කන්‍යා",
+      "thula": "තුලා",
+      "vruschika": "වෘශ්චික",
+      "dhanu": "ධනු",
+      "makara": "මකර",
+      "kumbha": "කුම්භ",
+      "meena": "මීන"
+    }
   }
 }

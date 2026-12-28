@@ -1,12 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Month widget: a light card -->
     <color name="widget_bg">#FFFFFF</color>
     <color name="widget_text">#1F1A12</color>
-    <color name="widget_muted">#7A6E5D</color>
+    <color name="widget_muted">#8A7D69</color>
     <color name="widget_accent">#D78F26</color>
     <color name="widget_poya_text">#B8701A</color>
     <color name="widget_holiday_text">#C9302C</color>
     <color name="widget_weekend_text">#C9302C</color>
-    <color name="widget_poya_bg">#40D78F26</color>
-    <color name="widget_holiday_bg">#66FEE604</color>
+    <color name="widget_poya_bg">#33D78F26</color>
+    <color name="widget_holiday_bg">#59FEE604</color>
+    <color name="widget_header_start">#E0761F</color>
+    <color name="widget_header_end">#F0B030</color>
+
+    <!-- Today widget: Hiru sunset gradient -->
+    <color name="widget_warm_start">#F08A24</color>
+    <color name="widget_warm_center">#D9731C</color>
+    <color name="widget_warm_end">#9E4E16</color>
+
+    <!-- Avurudu widget: festive gold to red -->
+    <color name="widget_fest_start">#FFC93C</color>
+    <color name="widget_fest_center">#F0861F</color>
+    <color name="widget_fest_end">#C2412D</color>
+
+    <!-- Text and panels on the gradients -->
+    <color name="widget_on_warm">#FFFFFF</color>
+    <color name="widget_on_warm_muted">#E6FFFFFF</color>
+    <color name="widget_glass">#2EFFFFFF</color>
+    <color name="widget_glass_stroke">#33FFFFFF</color>
+
+    <color name="widget_tone_good">#7CF0A6</color>
+    <color name="widget_tone_mixed">#FFE27A</color>
+    <color name="widget_tone_caution">#FFB0A8</color>
 </resources>

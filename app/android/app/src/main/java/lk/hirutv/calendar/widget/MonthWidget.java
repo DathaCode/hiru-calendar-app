@@ -59,7 +59,10 @@ public class MonthWidget extends AppWidgetProvider {
 
             v.setTextViewText(id, String.valueOf(d.getDayOfMonth()));
             v.setInt(id, "setBackgroundResource", bg);
-            v.setTextColor(id, ctx.getColor(weekend || holiday ? R.color.widget_weekend_text : R.color.widget_text));
+            int color = d.equals(today) ? R.color.widget_on_warm
+                : weekend || holiday ? R.color.widget_weekend_text
+                : poya ? R.color.widget_poya_text : R.color.widget_text;
+            v.setTextColor(id, ctx.getColor(color));
         }
 
         // Hide the sixth row when the month fits in five weeks.

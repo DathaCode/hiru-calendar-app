@@ -13,6 +13,7 @@ const DEFAULTS: Settings = {
   poyaReminders: true,
   holidayReminders: true,
   pushTopics: ['events', 'avurudu', 'holidays'],
+  myLagna: null,
 };
 const TEXT_SCALE: Record<TextSize, string> = { small: '90%', normal: '100%', large: '115%' };
 

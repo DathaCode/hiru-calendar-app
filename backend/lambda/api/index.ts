@@ -22,6 +22,7 @@ import {
   eventSchema,
   isoDate,
   itemId,
+  lagnaDaySchema,
   nekathSchema,
   programDaySchema,
   pushSchema,
@@ -161,6 +162,42 @@ const routes: Route[] = [
       if (!data.at.startsWith(p[0])) throw new HttpError(400, `The time must be in ${p[0]}.`);
     },
   ),
+
+  // Lagna predictions: one item per day.
+  {
+    method: 'GET',
+    pattern: /^\/lagna$/,
+    handler: async ({ event, user }) => {
+      requireEditor(user);
+      const from = isoDate.parse(event.queryStringParameters?.from);
+      const to = isoDate.parse(event.queryStringParameters?.to);
+      const items = await listRange<{ readings: unknown[] }>(keys.lagna, from, to);
+      return json(
+        200,
+        items.map((i) => ({ date: i.sk, readings: i.data.readings, updatedAt: i.updatedAt, updatedBy: i.updatedBy })),
+      );
+    },
+  },
+  {
+    method: 'PUT',
+    pattern: /^\/lagna\/([^/]+)$/,
+    handler: async ({ event, user, params }) => {
+      requireEditor(user);
+      const date = isoDate.parse(params[0]);
+      const data = readBody(event, lagnaDaySchema);
+      const item = await putItem(keys.lagna, date, data, user.username);
+      return json(200, { date, readings: item.data.readings, updatedAt: item.updatedAt, updatedBy: item.updatedBy });
+    },
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/lagna\/([^/]+)$/,
+    handler: async ({ user, params }) => {
+      requireEditor(user);
+      await deleteItem(keys.lagna, isoDate.parse(params[0]));
+      return json(200, { ok: true });
+    },
+  },
 
   // Program schedules: one item per channel per day.
   {

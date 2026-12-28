@@ -10,6 +10,7 @@ import {
   IconCloudUpload,
   IconBell,
   IconLogout,
+  IconMoonStars,
   IconSparkles,
   IconSun,
 } from '@tabler/icons-react';
@@ -21,6 +22,7 @@ import EventsPage from './pages/EventsPage';
 import ChannelsPage from './pages/ChannelsPage';
 import HolidaysPage from './pages/HolidaysPage';
 import NekathPage from './pages/NekathPage';
+import LagnaPage from './pages/LagnaPage';
 import ProgramsPage from './pages/ProgramsPage';
 import PushPage from './pages/PushPage';
 
@@ -29,6 +31,7 @@ const NAV = [
   { to: '/publish', label: 'Publish', icon: IconCloudUpload },
   { to: '/events', label: 'Events', icon: IconSparkles },
   { to: '/programs', label: 'Program line-up', icon: IconBroadcast },
+  { to: '/lagna', label: 'Lagna predictions', icon: IconMoonStars },
   { to: '/channels', label: 'Channels', icon: IconAntenna },
   { to: '/holidays', label: 'Holidays & Poya', icon: IconCalendarEvent },
   { to: '/nekath', label: 'Avurudu Nekath', icon: IconSun },
@@ -105,6 +108,7 @@ function Shell({ signOut }: { signOut: () => void }) {
             <Route path="/channels" element={<ChannelsPage />} />
             <Route path="/holidays" element={<HolidaysPage />} />
             <Route path="/nekath" element={<NekathPage />} />
+            <Route path="/lagna" element={<LagnaPage />} />
             <Route path="/push" element={<PushPage />} />
             <Route path="*" element={<Navigate to="/publish" replace />} />
           </Routes>

@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { Language, PushTopic } from '../content/types';
+import type { Lagna, Language, PushTopic } from '../content/types';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type TextSize = 'small' | 'normal' | 'large';
@@ -15,6 +15,8 @@ export interface Settings {
   holidayReminders: boolean;
   /** Push notification topics the user wants. */
   pushTopics: PushTopic[];
+  /** The user's own lagna, pinned at the top of the Lagna tab and shown on the widget. */
+  myLagna: Lagna | null;
 }
 
 export interface SettingsContextValue {

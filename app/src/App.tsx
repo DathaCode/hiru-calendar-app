@@ -15,6 +15,7 @@ import { IonReactRouter } from '@ionic/react-router';
 import {
   calendarClearOutline,
   ellipsisHorizontalCircleOutline,
+  moonOutline,
   sparklesOutline,
   sunnyOutline,
   tvOutline,
@@ -23,10 +24,12 @@ import CalendarPage from './calendar/CalendarPage';
 import AvuruduPage from './avurudu/AvuruduPage';
 import EventDetailPage from './events/EventDetailPage';
 import EventsPage from './events/EventsPage';
+import LagnaPage from './lagna/LagnaPage';
 import ProgramsPage from './programs/ProgramsPage';
 import PushSync from './push/PushSync';
 import ReminderSync from './reminders/ReminderSync';
 import WidgetSync from './widgets/WidgetSync';
+import TabSwipe from './TabSwipe';
 import MorePage from './pages/MorePage';
 import LanguagePicker from './settings/LanguagePicker';
 import { SettingsProvider } from './settings/settings';
@@ -39,18 +42,21 @@ function Tabs() {
   const { t } = useTranslation();
   const [showAvurudu] = useState(() => isAvuruduSeason(new Date()));
   // (Avurudu is also reachable from More all year.)
+  const tabOrder = ['/calendar', '/programs', '/events', '/lagna', ...(showAvurudu ? ['/avurudu'] : []), '/more'];
 
   return (
     <IonReactRouter>
       <ReminderSync />
       <PushSync />
       <WidgetSync />
+      <TabSwipe tabs={tabOrder} />
       <IonTabs>
         <IonRouterOutlet>
           <Route path="/calendar" element={<CalendarPage />} />
           <Route path="/programs" element={<ProgramsPage />} />
           <Route path="/events" element={<EventsPage />} />
           <Route path="/events/:id" element={<EventDetailPage />} />
+          <Route path="/lagna" element={<LagnaPage />} />
           <Route path="/avurudu" element={<AvuruduPage />} />
           <Route path="/more" element={<MorePage />} />
           <Route path="*" element={<Navigate to="/calendar" replace />} />
@@ -68,6 +74,10 @@ function Tabs() {
           <IonTabButton tab="events" href="/events">
             <IonIcon icon={sparklesOutline} />
             <IonLabel><span>{t('tabs.events')}</span></IonLabel>
+          </IonTabButton>
+          <IonTabButton tab="lagna" href="/lagna">
+            <IonIcon icon={moonOutline} />
+            <IonLabel><span>{t('tabs.lagna')}</span></IonLabel>
           </IonTabButton>
           {showAvurudu && (
             <IonTabButton tab="avurudu" href="/avurudu">

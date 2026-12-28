@@ -17,6 +17,7 @@ function describe(path: string): string {
   if (path === 'events.json') return 'Events';
   if ((m = /^holidays\/(\d{4})\.json$/.exec(path))) return `Holidays & Poya ${m[1]}`;
   if ((m = /^nekath\/(\d{4})\.json$/.exec(path))) return `Avurudu Nekath ${m[1]}`;
+  if ((m = /^lagna\/(\d{4}-\d{2}-\d{2})\.json$/.exec(path))) return `Lagna predictions ${m[1]}`;
   if ((m = /^programs\/([^/]+)\/(.+)\.json$/.exec(path))) return `Line-up: ${m[1]}, ${m[2]}`;
   return path;
 }

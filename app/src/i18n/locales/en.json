@@ -5,7 +5,8 @@
     "programs": "Programs",
     "events": "Events",
     "avurudu": "Avurudu",
-    "more": "More"
+    "more": "More",
+    "lagna": "Lagna"
   },
   "calendar": {
     "previousMonth": "Previous month",
@@ -17,7 +18,8 @@
     "jumpTo": "Go to month",
     "downloadPdf": "Download {{year}} calendar (PDF)",
     "pdfPreparing": "Preparing the {{year}} calendar…",
-    "pdfFailed": "Couldn't create the PDF. Please try again."
+    "pdfFailed": "Couldn't create the PDF. Please try again.",
+    "pdfSaved": "Saved Hiru_Calendar_{{year}}.pdf in Documents"
   },
   "legend": {
     "poya": "Poya",
@@ -174,6 +176,44 @@
   },
   "widgets": {
     "noSpecial": "No special day",
-    "avuruduSoon": "Nekath times coming soon"
+    "avuruduSoon": "Nekath times coming soon",
+    "myLagna": "My lagna"
+  },
+  "lagna": {
+    "title": "Today's Lagna predictions",
+    "nameSuffix": "",
+    "empty": "Today's predictions will appear here soon. Pull down to check again.",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "tomorrow": "Tomorrow",
+    "tone": {
+      "good": "Favourable",
+      "mixed": "Challenging",
+      "caution": "Be careful"
+    },
+    "luckyColour": "Lucky colour",
+    "luckyNumber": "Lucky number",
+    "myLagna": "My lagna",
+    "setMine": "Set as my lagna",
+    "change": "Change",
+    "pick": "Pick your lagna to see it first, every day.",
+    "notWritten": "No prediction for this lagna today.",
+    "share": "Share",
+    "disclaimer": "Predictions are for general guidance only.",
+    "all": "All lagnas",
+    "names": {
+      "mesha": "Mesha (Aries)",
+      "vrushabha": "Vrushabha (Taurus)",
+      "mithuna": "Mithuna (Gemini)",
+      "kataka": "Kataka (Cancer)",
+      "sinha": "Sinha (Leo)",
+      "kanya": "Kanya (Virgo)",
+      "thula": "Thula (Libra)",
+      "vruschika": "Vruschika (Scorpio)",
+      "dhanu": "Dhanu (Sagittarius)",
+      "makara": "Makara (Capricorn)",
+      "kumbha": "Kumbha (Aquarius)",
+      "meena": "Meena (Pisces)"
+    }
   }
 }

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PUSH_TOPICS } from '../../../shared/content';
+import { LAGNAS, PUSH_TOPICS } from '../../../shared/content';
 
 /** Empty strings from form fields become "not set". */
 const optionalText = (max: number) =>
@@ -140,4 +140,32 @@ export const programDaySchema = z.object({
 export const uploadRequestSchema = z.object({
   fileName: z.string().min(1).max(120),
   contentType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
+});
+
+/** Text with no required language (Lagna predictions are written mainly in Sinhala). */
+const anyText = (max: number) =>
+  z
+    .object({ en: optionalText(max), si: optionalText(max), ta: optionalText(max) })
+    .optional()
+    .transform((v) => (v && (v.en || v.si || v.ta) ? v : undefined));
+
+/** One day's Lagna predictions. Lagnas left empty are dropped. */
+export const lagnaDaySchema = z.object({
+  readings: z
+    .array(
+      z.object({
+        lagna: z.enum(LAGNAS),
+        tone: z.enum(['good', 'mixed', 'caution']),
+        text: anyText(1500),
+        luckyColour: anyText(40),
+        luckyNumber: optionalText(20),
+      }),
+    )
+    .max(LAGNAS.length)
+    .transform((list) =>
+      list
+        .filter((r) => r.text)
+        .sort((a, b) => LAGNAS.indexOf(a.lagna) - LAGNAS.indexOf(b.lagna))
+        .filter((r, i, all) => i === 0 || all[i - 1].lagna !== r.lagna),
+    ),
 });

@@ -16,6 +16,7 @@ import {
  *   HOLIDAY#<year>     <id>
  *   NEKATH#<year>      <id>
  *   PROGRAM#<channel>  <YYYY-MM-DD>     one item holds a whole day's schedule
+ *   LAGNA              <YYYY-MM-DD>     one day's Lagna predictions
  *   META               publish          versions and hashes of published files
  *   PUSH               <time>_<id>      push notifications sent or scheduled
  */
@@ -25,6 +26,7 @@ export const keys = {
   holiday: (year: number | string) => `HOLIDAY#${year}`,
   nekath: (year: number | string) => `NEKATH#${year}`,
   program: (channel: string) => `PROGRAM#${channel}`,
+  lagna: 'LAGNA',
   meta: 'META',
   push: 'PUSH',
 };

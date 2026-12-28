@@ -6,6 +6,8 @@ import {
   type EventsFile,
   type HiruEvent,
   type HolidayYear,
+  type LagnaDay,
+  type LagnaReading,
   type Manifest,
   type NekathItem,
   type NekathYear,
@@ -19,6 +21,9 @@ import type { StoredItem } from './db';
 export const EVENT_KEEP_DAYS = 30;
 /** Program days published: yesterday up to this many days ahead. */
 export const PROGRAM_DAYS_AHEAD = 30;
+/** Lagna days published: this many days back (so late readers still see them) up to a week ahead. */
+export const LAGNA_DAYS_BACK = 3;
+export const LAGNA_DAYS_AHEAD = 7;
 
 export interface PublishedFileState {
   version: number;
@@ -104,6 +109,15 @@ export function buildContentFiles(items: StoredItem[], today: string): Map<strin
           slots: (item.data as { slots: ProgramSlot[] }).slots,
         };
         files.set(contentPaths.programs(arg, date), day);
+        break;
+      }
+      case 'LAGNA': {
+        const date = item.sk;
+        if (date < addDays(today, -LAGNA_DAYS_BACK) || date > addDays(today, LAGNA_DAYS_AHEAD)) break;
+        const readings = (item.data as { readings: LagnaReading[] }).readings;
+        if (readings.length === 0) break;
+        const day: LagnaDay = { date, readings };
+        files.set(contentPaths.lagna(date), day);
         break;
       }
       default:

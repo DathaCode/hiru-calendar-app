@@ -131,6 +131,54 @@ export interface NekathYear {
   items: NekathItem[];
 }
 
+// ---------- lagna/<date>.json (daily Lagna predictions) ----------
+
+/** The 12 lagnas, in the traditional order. Ids never change once published. */
+export const LAGNAS = [
+  'mesha',
+  'vrushabha',
+  'mithuna',
+  'kataka',
+  'sinha',
+  'kanya',
+  'thula',
+  'vruschika',
+  'dhanu',
+  'makara',
+  'kumbha',
+  'meena',
+] as const;
+export type Lagna = (typeof LAGNAS)[number];
+
+/** How the day looks for a lagna: favourable, challenging or risky. */
+export type LagnaTone = 'good' | 'mixed' | 'caution';
+
+/**
+ * Text written mainly in Sinhala. Unlike LocalizedText no language is required;
+ * the app shows the reader's language, then Sinhala, then English, then Tamil.
+ */
+export type AnyText = Partial<LocalizedText>;
+
+export interface LagnaReading {
+  lagna: Lagna;
+  tone: LagnaTone;
+  text: AnyText;
+  luckyColour?: AnyText;
+  luckyNumber?: string;
+}
+
+export interface LagnaDay {
+  /** YYYY-MM-DD */
+  date: string;
+  /** Readings for some or all of the 12 lagnas, in LAGNAS order. */
+  readings: LagnaReading[];
+}
+
+export function localizeAny(text: AnyText | undefined, lang: Language): string {
+  if (!text) return '';
+  return text[lang] || text.si || text.en || text.ta || '';
+}
+
 /** Path helpers, so every part of the system names files the same way. */
 export const contentPaths = {
   manifest: 'manifest.json',
@@ -139,6 +187,7 @@ export const contentPaths = {
   events: 'events.json',
   programs: (channel: string, date: string) => `programs/${channel}/${date}.json`,
   nekath: (year: number) => `nekath/${year}.json`,
+  lagna: (date: string) => `lagna/${date}.json`,
 };
 
 // ---------- push notifications ----------

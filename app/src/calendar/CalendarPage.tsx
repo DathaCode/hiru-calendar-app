@@ -24,6 +24,7 @@ import { todayIso } from './grid';
 import MonthGrid from './MonthGrid';
 import DaySheet from './DaySheet';
 import MonthPicker from './MonthPicker';
+import TodayHero from './TodayHero';
 import './calendar.css';
 
 interface MonthRef {
@@ -57,6 +58,8 @@ export default function CalendarPage() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfError, setPdfError] = useState(false);
+  const [pdfProgress, setPdfProgress] = useState('');
+  const [pdfSaved, setPdfSaved] = useState(false);
 
   // A notification can open a day: /calendar?date=2027-04-13
   const location = useLocation();
@@ -111,9 +114,10 @@ export default function CalendarPage() {
 
   const downloadPdf = async () => {
     setPdfBusy(true);
+    setPdfProgress('');
     try {
       const { downloadYearPdf } = await import('./pdf');
-      await downloadYearPdf({
+      const result = await downloadYearPdf({
         year: current.year,
         specialDays,
         lang,
@@ -126,7 +130,9 @@ export default function CalendarPage() {
           badgePoya: t('badge.poya'),
           badgeMerc: t('badge.mercantile'),
         },
+        onProgress: (done, total) => setPdfProgress(` ${done}/${total}`),
       });
+      if (result === 'saved') setPdfSaved(true);
     } catch (err) {
       // Closing the share sheet is not an error.
       if (!/cancel/i.test(String(err))) {
@@ -171,6 +177,7 @@ export default function CalendarPage() {
           ) : (
             <div className="cal-layout">
               <div className="cal-main">
+                <TodayHero today={today} onOpenDay={setOpenDay} />
                 <div className="month-nav">
                   <IonButton
                     fill="clear"
@@ -278,7 +285,13 @@ export default function CalendarPage() {
           }}
           onClose={() => setPickerOpen(false)}
         />
-        <IonLoading isOpen={pdfBusy} message={t('calendar.pdfPreparing', { year: current.year })} />
+        <IonLoading isOpen={pdfBusy} message={`${t('calendar.pdfPreparing', { year: current.year })}${pdfProgress}`} />
+        <IonToast
+          isOpen={pdfSaved}
+          message={t('calendar.pdfSaved', { year: current.year })}
+          duration={4000}
+          onDidDismiss={() => setPdfSaved(false)}
+        />
         <IonToast
           isOpen={pdfError}
           message={t('calendar.pdfFailed')}

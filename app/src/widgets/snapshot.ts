@@ -1,5 +1,17 @@
 import type { TFunction } from 'i18next';
-import { localize, sriLankaInstant, type HiruEvent, type Language, type NekathYear, type SpecialDay } from '../content/types';
+import {
+  localize,
+  localizeAny,
+  sriLankaInstant,
+  type HiruEvent,
+  type Lagna,
+  type LagnaDay,
+  type LagnaTone,
+  type Language,
+  type NekathYear,
+  type SpecialDay,
+} from '../content/types';
+import { LAGNA_SIGN } from '../lagna/signs';
 import { formatTime } from '../time';
 
 /**
@@ -40,6 +52,8 @@ export interface WidgetSnapshot {
   avurudu: { title: string; at: string; when: string } | null;
   /** True once this year's Nekath times have all passed (show the greeting). */
   avuruduDone: boolean;
+  /** The user's own lagna on each published day (empty if none chosen). The widget picks today's by date. */
+  lagna?: { d: string; sign: string; name: string; tone: LagnaTone; toneLabel: string; text: string }[];
 }
 
 const MAX_EVENTS = 10;
@@ -57,6 +71,8 @@ export function buildSnapshot(input: {
   events: HiruEvent[];
   nekathYears: NekathYear[];
   fullDate: (d: Date) => string;
+  myLagna?: Lagna | null;
+  lagnaDays?: LagnaDay[];
 }): WidgetSnapshot {
   const { lang, t, now, today } = input;
 
@@ -114,5 +130,25 @@ export function buildSnapshot(input: {
     events,
     avurudu,
     avuruduDone,
+    lagna: lagnaEntries(input.myLagna, input.lagnaDays ?? [], lang, t),
   };
+}
+
+function lagnaEntries(mine: Lagna | null | undefined, days: LagnaDay[], lang: Language, t: TFunction) {
+  if (!mine) return [];
+  return days.flatMap((day) => {
+    const r = day.readings.find((x) => x.lagna === mine);
+    if (!r) return [];
+    return [
+      {
+        d: day.date,
+        sign: LAGNA_SIGN[mine],
+        name: `${t(`lagna.names.${mine}`)}${t('lagna.nameSuffix')}`,
+        tone: r.tone,
+        toneLabel: t(`lagna.tone.${r.tone}`),
+        // Widgets show two or three lines; keep the snapshot small.
+        text: localizeAny(r.text, lang).slice(0, 240),
+      },
+    ];
+  });
 }

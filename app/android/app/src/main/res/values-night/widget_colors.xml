@@ -1,12 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="widget_bg">#1E1E1E</color>
+    <color name="widget_bg">#1C1A17</color>
     <color name="widget_text">#F2EEE6</color>
     <color name="widget_muted">#A89E8E</color>
-    <color name="widget_accent">#E8A445</color>
+    <color name="widget_accent">#F0A445</color>
     <color name="widget_poya_text">#F0B25A</color>
     <color name="widget_holiday_text">#FF7B76</color>
     <color name="widget_weekend_text">#FF7B76</color>
-    <color name="widget_poya_bg">#55D78F26</color>
-    <color name="widget_holiday_bg">#44FEE604</color>
+    <color name="widget_poya_bg">#4DD78F26</color>
+    <color name="widget_holiday_bg">#40FEE604</color>
+    <color name="widget_header_start">#8A4A14</color>
+    <color name="widget_header_end">#B5741F</color>
+
+    <color name="widget_warm_start">#7A4115</color>
+    <color name="widget_warm_center">#5A2F10</color>
+    <color name="widget_warm_end">#2E1A0B</color>
+
+    <color name="widget_fest_start">#8A6414</color>
+    <color name="widget_fest_center">#7A3F14</color>
+    <color name="widget_fest_end">#4E1D14</color>
+
+    <color name="widget_on_warm">#FFFFFF</color>
+    <color name="widget_on_warm_muted">#D9FFFFFF</color>
+    <color name="widget_glass">#1FFFFFFF</color>
+    <color name="widget_glass_stroke">#26FFFFFF</color>
+
+    <color name="widget_tone_good">#7CF0A6</color>
+    <color name="widget_tone_mixed">#FFE27A</color>
+    <color name="widget_tone_caution">#FFB0A8</color>
 </resources>

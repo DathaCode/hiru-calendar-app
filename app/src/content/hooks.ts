@@ -7,6 +7,7 @@ import {
   type EventsFile,
   type HiruEvent,
   type HolidayYear,
+  type LagnaDay,
   type NekathYear,
   type ProgramDay,
   type SpecialDay,
@@ -101,4 +102,24 @@ export function useNekathYears(): NekathYear[] {
         .filter((y): y is NekathYear => !!y && y.items.length > 0),
     [files, manifest],
   );
+}
+
+/** Dates (sorted) that have published Lagna predictions. */
+export function useLagnaDates(): string[] {
+  const { manifest } = useContent();
+  return useMemo(
+    () =>
+      Object.keys(manifest?.files ?? {})
+        .map((p) => /^lagna\/(\d{4}-\d{2}-\d{2})\.json$/.exec(p)?.[1])
+        .filter((d): d is string => !!d)
+        .sort(),
+    [manifest],
+  );
+}
+
+/** One day's Lagna predictions; null if not published (or not downloaded yet). */
+export function useLagnaDay(date: string | undefined): LagnaDay | null {
+  const { files } = useContent();
+  if (!date) return null;
+  return (files.get(contentPaths.lagna(date))?.data as LagnaDay | undefined) ?? null;
 }
