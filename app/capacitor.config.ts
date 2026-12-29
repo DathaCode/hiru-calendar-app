@@ -11,6 +11,17 @@ const config: CapacitorConfig = {
       backgroundColor: '#ffffff',
       showSpinner: false,
     },
+    // Live web updates, self-hosted: we read app/latest.json from our own CDN
+    // (src/updates/liveUpdate.ts). Nothing is sent to Capgo's servers.
+    CapacitorUpdater: {
+      autoUpdate: false,
+      statsUrl: '',
+      appReadyTimeout: 15000,
+      autoDeleteFailed: true,
+      autoDeletePrevious: true,
+      // A new store build drops any older downloaded bundle.
+      resetWhenUpdate: true,
+    },
   },
 };
 

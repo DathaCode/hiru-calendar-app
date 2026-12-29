@@ -22,6 +22,9 @@ import './theme/common.css';
 import './index.css';
 import './i18n';
 import App from './App';
+import { startLiveUpdates } from './updates/liveUpdate';
+
+startLiveUpdates();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

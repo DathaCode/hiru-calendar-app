@@ -40,11 +40,12 @@ The App target is already done: the plugin lives in `CapacitorView.swift`, the U
    - Untick "Include Live Activity" and "Include Configuration App Intent".
    - Activate the scheme when asked.
 3. Delete the Swift files Xcode generated in the new `HiruWidgets` folder (keep its `Info.plist` and `Assets.xcassets`). Then drag [app/ios/HiruWidgets/HiruWidgets.swift](../app/ios/HiruWidgets/HiruWidgets.swift) into that group, ticking only the **HiruWidgets** target.
+   Copy the folder `app/ios/HiruWidgets/HiruLogo.imageset` into the extension's `Assets.xcassets` (in Finder, or drag it onto the asset catalog in Xcode). The widgets show the Hiru logo from it; without it the logo is simply left out.
 4. Add the App Group to **both** targets:
    - **App** target: Signing & Capabilities → + Capability → **App Groups** → add `group.lk.hirutv.calendar`.
    - **HiruWidgets** target: the same group.
 5. HiruWidgets target → General: set the minimum iOS version to 16.0 or later (the App can stay lower) and the same version and build numbers as the App.
-6. Run the App on a device or simulator, open it once, then add the widgets from the home screen.
+6. Run the App on a device or simulator, open it once, then add the widgets from the home screen. The Today widget comes in small, medium and large; medium and large show the reader's lagna once they've picked one in the Lagna tab. Xcode 15 or later is needed (the widgets use the iOS 17 container background and fall back on iOS 16).
 
 If the app logs "App Group … is not set up", step 4 is missing for the App target.
 

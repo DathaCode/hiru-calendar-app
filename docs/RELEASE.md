@@ -61,6 +61,11 @@ Run every check in **English, Sinhala and Tamil**, in **light and dark mode**, a
 - [ ] Language change updates widgets within a few seconds
 - [ ] Tapping opens the right tab; tapping the lagna panel opens Lagna
 
+**Live updates** (needs a bundle published, see section 5)
+- [ ] Publish a test bundle, open the app, send it to the background, open it again: the change shows
+- [ ] `rollback builtin`, background and reopen: the store build's code is back
+- [ ] A bundle that doesn't start (for example a build that throws at load) rolls back by itself on the next launch
+
 **Admin panel (staff)**
 - [ ] Editor can save but not publish; publisher can publish and send pushes
 - [ ] Each page saves, and its change reaches the phone after Publish
@@ -85,12 +90,32 @@ Run every check in **English, Sinhala and Tamil**, in **light and dark mode**, a
 
 1. Finish the Xcode steps in `docs/WIDGETS.md` (widget extension, App Group, Push Notifications capability).
 2. `cd app && npm run build && npx cap sync ios`, then open `ios/App/App.xcworkspace`.
-3. Set the version and build number on the App and HiruWidgets targets (same values).
+3. Set the version and build number on the App and HiruWidgets targets (same values). Keep the iOS build number equal to Android's `versionCode` and the version equal to `versionName`: live updates check both.
 4. *Product → Archive* → *Distribute App → App Store Connect*.
 5. TestFlight: add internal testers, test the checklist above.
 6. App Store Connect: listing, screenshots, App Privacy, then *Submit for Review*.
 
-## 5. Before the first public release
+## 5. Live updates (web code without a store release)
+
+Fixes to screens, text and styles can reach phones without a store release. The app checks `app/latest.json` on our content CDN when it starts and when it comes back to the front (at most every 30 minutes). It downloads the new bundle in the background and switches to it the next time the app goes to the background, so nobody is interrupted. Nothing goes to Capgo's servers; the plugin runs in manual mode with its statistics turned off.
+
+From `backend/` (AWS credentials needed, as for deploy):
+
+```
+npm run app-bundle -- publish 2.0.1 --dry-run   # build and zip only, nothing uploaded
+npm run app-bundle -- publish 2.0.1             # upload and make it live
+npm run app-bundle -- status                    # what phones are told to run
+npm run app-bundle -- rollback 2.0.0            # back to an earlier bundle
+npm run app-bundle -- rollback builtin          # back to the code inside the store build
+```
+
+Rules:
+- **Version** must be higher than the store build's `versionName` (2.0.0 now). Phones ignore bundles that are not newer than their store build, so an old bundle never replaces a newer store release. Each version is uploaded once and never overwritten.
+- **Only web code.** A new Capacitor plugin, widget code, `AndroidManifest.xml`, `Info.plist` or anything under `android/` or `ios/` needs a store release. After that release, publish bundles with `--min-native <new build number>`, so phones still on the old build don't get code that calls native parts they lack.
+- **Rollback is automatic** if a new bundle doesn't start within 15 seconds: the phone goes back to the last bundle that worked. Use `rollback` for bundles that start but have a bug.
+- **Store rules.** Both stores allow updating JavaScript and HTML this way, as long as the app's purpose doesn't change. Keep new features that change what the app is for in store releases.
+
+## 6. Before the first public release
 
 - [ ] Replace `PRIVACY_EMAIL` in `admin/public/privacy.html` with Hiru's contact address, then deploy
 - [ ] Hiru reviews all Sinhala and Tamil text (app, store listing, staff guide)
@@ -98,3 +123,4 @@ Run every check in **English, Sinhala and Tamil**, in **light and dark mode**, a
 - [ ] Firebase and APNs keys set up (`npm run push-setup`) and builds made with `VITE_PUSH_ENABLED=true`
 - [ ] AWS budget alert set
 - [ ] Lagna predictions written for at least the first week
+- [ ] Live update test done on a real phone (publish, rollback, rollback builtin)

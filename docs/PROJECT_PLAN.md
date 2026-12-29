@@ -38,7 +38,7 @@ Status: draft, 21 Dec 2026. Neither app is in a store yet, so v2 is the first pu
                                    |                         events.json
                                    |                         programs/<channel>/<date>.json
                                    |                         nekath/2027.json
-                                   |                         app-bundles/<version>.zip (live updates)
+                                   |                         app/latest.json + app/bundles/<version>.zip (live updates)
                                    v
                                 Amazon SNS mobile push ──> FCM (Android) / APNs (iOS)
                                    ^
@@ -209,10 +209,12 @@ Tick items as they are done. Each phase ends with a working build on a real Andr
 - [x] PDF download: progress per month, lighter render, saved to Documents if sharing fails
 - [x] Deploy the backend and admin panel changes (deployed 2026-12-28)
 - [ ] Hiru: decide who writes the daily Lagna predictions (original text, not copied from other sites)
-- [ ] iOS widget redesign to match Android (on the Mac)
+- [x] iOS widget redesign to match Android (gradients, frosted panels, logo, my lagna; Today now small/medium/large)
+- [ ] Build and check the iOS widgets on the Mac (docs/WIDGETS.md; copy HiruLogo.imageset)
 
 ### Phase 5: QA & release (1–2 weeks)
-- [ ] Live updates: `@capgo/capacitor-updater` with bundles on our CloudFront, plus a rollback test
+- [x] Live updates: `@capgo/capacitor-updater` (manual mode) with bundles on our CloudFront; `npm run app-bundle` to publish and roll back (docs/RELEASE.md section 5)
+- [ ] Live update test on a real phone, including rollback
 - [ ] Sentry crash reporting (needs a Sentry account from Hiru; then add it to the Data safety answers)
 - [x] Test matrix and QA checklist: `docs/RELEASE.md` (Android 8+, iOS 16+, three languages, light/dark, offline)
 - [ ] Run the QA checklist on real devices

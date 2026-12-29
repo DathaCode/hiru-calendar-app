@@ -12,7 +12,8 @@
     "seed": "tsx scripts/seed.ts",
     "create-user": "tsx scripts/create-staff-user.ts",
     "admin-config": "tsx scripts/write-admin-config.ts",
-    "push-setup": "tsx scripts/setup-push.ts"
+    "push-setup": "tsx scripts/setup-push.ts",
+    "app-bundle": "tsx scripts/app-bundle.ts"
   },
   "type": "module",
   "dependencies": {
@@ -36,6 +37,7 @@
     "@types/node": "^26.6.12",
     "aws-cdk": "^2.1151.0",
     "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
