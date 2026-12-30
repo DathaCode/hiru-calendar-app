@@ -113,6 +113,7 @@ Rules:
 - **Version** must be higher than the store build's `versionName` (2.0.0 now). Phones ignore bundles that are not newer than their store build, so an old bundle never replaces a newer store release. Each version is uploaded once and never overwritten.
 - **Only web code.** A new Capacitor plugin, widget code, `AndroidManifest.xml`, `Info.plist` or anything under `android/` or `ios/` needs a store release. After that release, publish bundles with `--min-native <new build number>`, so phones still on the old build don't get code that calls native parts they lack.
 - **Rollback is automatic** if a new bundle doesn't start within 15 seconds: the phone goes back to the last bundle that worked. Use `rollback` for bundles that start but have a bug.
+- **Never roll back to 2.0.1.** That test bundle was built before the native-HTTP fix (`app/src/net.ts`), so a phone running it can't fetch any later update or rollback.
 - **Store rules.** Both stores allow updating JavaScript and HTML this way, as long as the app's purpose doesn't change. Keep new features that change what the app is for in store releases.
 
 ## 6. Before the first public release

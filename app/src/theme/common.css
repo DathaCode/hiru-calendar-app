@@ -153,7 +153,9 @@ ion-toolbar ion-title {
   letter-spacing: -0.01em;
 }
 ion-header.ion-no-border ion-toolbar:first-of-type {
-  --background: linear-gradient(180deg, rgba(var(--ion-color-primary-rgb), 0.12), transparent);
+  /* The tint sits on the page colour: fullscreen content scrolls under the header and must not show through. */
+  --background: linear-gradient(180deg, rgba(var(--ion-color-primary-rgb), 0.12), transparent),
+    var(--ion-background-color, #fff);
 }
 
 /* Softer, deeper cards. */
@@ -166,7 +168,9 @@ ion-header.ion-no-border ion-toolbar:first-of-type {
   border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-/* A little room after the last item on every screen, so it doesn't sit against the tab bar. */
+/* A little room after the last item on every screen, so it doesn't sit against the tab bar.
+   Fullscreen content scrolls under the tab bar; Ionic's --offset-bottom is the bar's height
+   and must stay in the padding, or the last items hide behind the bar. */
 ion-content::part(scroll) {
-  padding-bottom: 16px;
+  padding-bottom: calc(var(--padding-bottom, 0px) + var(--offset-bottom, 0px) + 16px);
 }

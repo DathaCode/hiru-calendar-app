@@ -1,6 +1,7 @@
 import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
+import { getJson } from '../net';
 import { BUILTIN, parseLatest, planUpdate } from './plan';
 
 /**
@@ -38,9 +39,7 @@ async function check(): Promise<void> {
   checking = true;
   lastCheck = Date.now();
   try {
-    const res = await fetch(LATEST_URL, { cache: 'no-store' });
-    if (!res.ok) return;
-    const latest = parseLatest(await res.json());
+    const latest = parseLatest(await getJson<unknown>(LATEST_URL, 15000));
 
     const [{ bundle }, next, info] = await Promise.all([
       CapacitorUpdater.current(),

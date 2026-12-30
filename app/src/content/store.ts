@@ -2,6 +2,7 @@ import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 import type { Manifest } from './types';
+import { getJson } from '../net';
 
 /**
  * Content comes from three places, best first:
@@ -40,16 +41,8 @@ export interface ContentSnapshot {
   files: ReadonlyMap<string, CachedFile>;
 }
 
-async function fetchJson<T>(url: string): Promise<T> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-  try {
-    const res = await fetch(url, { signal: controller.signal, cache: 'no-cache' });
-    if (!res.ok) throw new Error(`${res.status} ${url}`);
-    return (await res.json()) as T;
-  } finally {
-    clearTimeout(timer);
-  }
+function fetchJson<T>(url: string): Promise<T> {
+  return getJson<T>(url, FETCH_TIMEOUT_MS);
 }
 
 async function readCache(path: string): Promise<CachedFile | null> {

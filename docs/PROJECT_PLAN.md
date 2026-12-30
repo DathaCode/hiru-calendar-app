@@ -214,7 +214,7 @@ Tick items as they are done. Each phase ends with a working build on a real Andr
 
 ### Phase 5: QA & release (1–2 weeks)
 - [x] Live updates: `@capgo/capacitor-updater` (manual mode) with bundles on our CloudFront; `npm run app-bundle` to publish and roll back (docs/RELEASE.md section 5)
-- [ ] Live update test on a real phone, including rollback
+- [x] Live update test on a real phone, including rollback (2026-12-30: 2.0.2 applied on background, then `rollback builtin`; latest.json left at builtin)
 - [ ] Sentry crash reporting (needs a Sentry account from Hiru; then add it to the Data safety answers)
 - [x] Test matrix and QA checklist: `docs/RELEASE.md` (Android 8+, iOS 16+, three languages, light/dark, offline)
 - [ ] Run the QA checklist on real devices
