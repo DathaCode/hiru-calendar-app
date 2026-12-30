@@ -143,7 +143,7 @@ function lagnaEntries(mine: Lagna | null | undefined, days: LagnaDay[], lang: La
       {
         d: day.date,
         sign: LAGNA_SIGN[mine],
-        name: `${t(`lagna.names.${mine}`)}${t('lagna.nameSuffix')}`,
+        name: t('lagna.fullName', { name: t(`lagna.names.${mine}`) }),
         tone: r.tone,
         toneLabel: t(`lagna.tone.${r.tone}`),
         // Widgets show two or three lines; keep the snapshot small.

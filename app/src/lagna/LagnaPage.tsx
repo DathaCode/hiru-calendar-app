@@ -41,7 +41,7 @@ export default function LagnaPage() {
   const mine = settings.myLagna;
 
   const nameOf = (l: Lagna) => t(`lagna.names.${l}`);
-  const fullName = (l: Lagna) => `${nameOf(l)}${t('lagna.nameSuffix')}`;
+  const fullName = (l: Lagna) => t('lagna.fullName', { name: nameOf(l) });
   const dayLabel = (o: number) => (o === 0 ? t('lagna.today') : o < 0 ? t('lagna.yesterday') : t('lagna.tomorrow'));
 
   const share = (r: LagnaReading) => {

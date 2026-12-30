@@ -4,7 +4,7 @@ A mobile calendar app for Hiru TV / Hiru FM (Sri Lanka). It shows Poya days and 
 
 One React codebase ships to **Android** and **iOS** using [Capacitor](https://capacitorjs.com/). The full roadmap is in [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md).
 
-> **Version 2 is in progress.** Phases 0–2 are done and the backend is live in AWS (Mumbai). Phase 3 (events, programs, notes, reminders, Avurudu, push) and Phase 4 (home screen widgets, see [docs/WIDGETS.md](docs/WIDGETS.md)) and the daily Lagna predictions are built; push needs Firebase and Apple keys. Phase 5 (release) has started: see [docs/RELEASE.md](docs/RELEASE.md), [docs/STORE_LISTING.md](docs/STORE_LISTING.md) and the staff guide [docs/STAFF_GUIDE.md](docs/STAFF_GUIDE.md). The v1 app (2026 only) is kept for reference in [legacy/HiruCalendarApp](legacy/HiruCalendarApp).
+> **Version 2 is in progress.** Phases 0–2 are done and the backend is live in AWS (Mumbai). Phase 3 (events, programs, notes, reminders, Avurudu, push) and Phase 4 (home screen widgets, see [docs/WIDGETS.md](docs/WIDGETS.md)) and the daily Lagna predictions are built; push needs Firebase and Apple keys. Phase 5 (release) has started: see [docs/PUBLISHING.md](docs/PUBLISHING.md), [docs/RELEASE.md](docs/RELEASE.md), [docs/STORE_LISTING.md](docs/STORE_LISTING.md) and the staff guide [docs/STAFF_GUIDE.md](docs/STAFF_GUIDE.md). The v1 app (2026 only) is kept for reference in [legacy/HiruCalendarApp](legacy/HiruCalendarApp).
 
 <p align="center">
   <img src="SS%20HiruCalendarApp/Screenshot_20251218_130603.png" width="260" alt="v1: January 2026">
@@ -35,6 +35,7 @@ One React codebase ships to **Android** and **iOS** using [Capacitor](https://ca
 ├── README.md
 ├── docs/PROJECT_PLAN.md          Roadmap, architecture, task checklist
 ├── docs/RELEASE.md               QA checklist and store submission steps
+├── docs/PUBLISHING.md            Step-by-step Play Store and App Store publishing
 ├── docs/STAFF_GUIDE.md           How Hiru staff update content in the admin panel
 ├── app/                          ★ The mobile app (React + Ionic + Capacitor)
 │   ├── src/
