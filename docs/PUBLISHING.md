@@ -93,7 +93,7 @@ Answer every item. Each shows a green tick when done.
 | Feature graphic | `store-assets/android/feature-graphic-1024x500.png` |
 | Phone screenshots | `store-assets/android/screenshots/` (2 to 8 images, 1080 × 1920) |
 | Category | Lifestyle. Tags: Calendar, Entertainment |
-| Contact details | Hiru's support email (required), website https://www.hirutv.lk |
+| Contact details | vidath.copreus@gmail.com (required), website https://www.hirutv.lk |
 
 Add **Sinhala (si-LK)** and **Tamil (ta-IN)** translations: *Manage translations → Add your own translations*, then paste the Sinhala and Tamil texts.
 
