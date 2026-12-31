@@ -11,7 +11,7 @@ The Sinhala and Tamil text was drafted by a developer: **Hiru staff must review 
 | Price | Free, no ads, no in-app purchases |
 | Content rating | Everyone / 4+ (no user-generated content, no violence) |
 | Privacy policy URL | https://d1393au3mp4bve.cloudfront.net/privacy.html (move to a hirutv.lk address before release if possible) |
-| Contact email | *Hiru to provide* (also replace `PRIVACY_EMAIL` in `admin/public/privacy.html`) |
+| Contact email | vidath.copreus@gmail.com (also on `admin/public/privacy.html`) |
 
 ## Short description (Play, max 80 characters) / Subtitle (App Store, max 30)
 

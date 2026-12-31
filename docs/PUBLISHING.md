@@ -17,7 +17,7 @@ Text for the listings is in [STORE_LISTING.md](STORE_LISTING.md). Graphics are i
 
 ## 0. Before either store
 
-- [ ] **Privacy contact email.** Replace `PRIVACY_EMAIL` in `admin/public/privacy.html` and redeploy the admin site (`cd backend && npm run deploy`). Both stores open this page during review.
+- [x] **Privacy contact email** is set in `admin/public/privacy.html`. Redeploy the admin site (`cd backend && npm run deploy`). Both stores open this page during review.
 - [ ] **Publish content** from the admin panel: holidays, events, program line-ups, and **Lagna predictions for at least the next few days**. Reviewers open every tab, and an empty tab can get the app rejected as unfinished.
 - [ ] **Sinhala and Tamil review** by Hiru: app text, holiday names, store listing text.
 - [ ] `app/.env.local` has `VITE_CONTENT_BASE_URL` and `VITE_API_URL` set, and `VITE_PUSH_ENABLED=false`.
@@ -34,6 +34,11 @@ You need: the company's Play Console account (owner or admin access), Android St
 ### 1.1 Upload key (once, keep it forever)
 
 1. Android Studio → *Build → Generate Signed App Bundle or APK… → Android App Bundle → Next → Create new…*
+   - If that menu item is greyed out, Android Studio has opened the wrong folder. Use *File → Open* and pick **`app/android`**, not the repo root. Wait for the Gradle sync to finish.
+   - Or, without the wizard, run this in PowerShell. It asks for the passwords and certificate details:
+     ```
+     & 'F:\android-studio\jbr\bin\keytool.exe' -genkeypair -v -keystore D:\keys\hiru-calendar-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+     ```
 2. Save it **outside the repo**, for example `D:\keys\hiru-calendar-upload.jks`. Alias: `upload`. Validity: 25 years or more. Fill in the certificate (organisation: Hiru TV, country: LK).
 3. Store the `.jks` file and both passwords in the company password manager, with a second backup copy. Losing it means asking Google to reset the key, which takes days.
 4. Close the wizard. Copy `app/android/keystore.properties.example` to `app/android/keystore.properties` and fill in the path, alias and passwords. Git ignores this file: never commit it.
