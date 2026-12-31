@@ -19,3 +19,15 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# --- Hiru Calendar ---
+# Readable stack traces in Play Console crash reports.
+-keepattributes SourceFile,LineNumberTable
+
+# WorkManager (pulled in by the live-update plugin) creates its Room database by
+# reflection. R8 removed the constructor and the release build crashed on start.
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class androidx.work.impl.** { *; }
+
+# Our own code: widgets, plugins and receivers are small, keep them whole.
+-keep class lk.hirutv.calendar.** { *; }
