@@ -17,7 +17,7 @@ Text for the listings is in [STORE_LISTING.md](STORE_LISTING.md). Graphics are i
 
 ## 0. Before either store
 
-- [x] **Privacy contact email** is set in `admin/public/privacy.html`. Redeploy the admin site (`cd backend && npm run deploy`). Both stores open this page during review.
+- [x] **Privacy contact email** is set in `admin/public/privacy.html` and deployed (2026-12-31). Both stores open this page during review.
 - [ ] **Publish content** from the admin panel: holidays, events, program line-ups, and **Lagna predictions for at least the next few days**. Reviewers open every tab, and an empty tab can get the app rejected as unfinished.
 - [ ] **Sinhala and Tamil review** by Hiru: app text, holiday names, store listing text.
 - [ ] `app/.env.local` has `VITE_CONTENT_BASE_URL` and `VITE_API_URL` set, and `VITE_PUSH_ENABLED=false`.
